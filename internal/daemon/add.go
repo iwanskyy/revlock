@@ -69,6 +69,7 @@ func (d *Daemon) dropUpload(src string) {
 }
 
 type chatView struct {
+	Server string   `json:"server"` // where chats knock, empty when there is no server
 	On     bool     `json:"on"`
 	Online bool     `json:"online"`
 	URL    string   `json:"url"`
@@ -78,7 +79,7 @@ type chatView struct {
 }
 
 func (d *Daemon) chatView(ctx context.Context) chatView {
-	v := chatView{Grants: []grant{}, Open: []string{}}
+	v := chatView{Server: serverOrigin(), Grants: []grant{}, Open: []string{}}
 	l, _ := d.e.ChatProjects(ctx)
 	for _, r := range l {
 		v.Open = append(v.Open, r.ID)

@@ -757,17 +757,23 @@ func (d *Daemon) ui() http.Handler {
 		}
 		return v, err
 	})
+	live := func(x *engine.Live, err error) (any, error) {
+		if x != nil {
+			x.Server = serverHost() != ""
+		}
+		return x, err
+	}
 	on("GET /live", func(ctx context.Context, p *engine.Repo, r *http.Request) (any, error) {
 		n, _ := strconv.Atoi(r.URL.Query().Get("hours"))
 		if n == 0 {
 			n = 24
 		}
-		return d.e.Live(ctx, p, n)
+		return live(d.e.Live(ctx, p, n))
 	})
 	on("POST /live/on", func(ctx context.Context, p *engine.Repo, r *http.Request) (any, error) {
-		host := CloudHost
-		if h := os.Getenv("REVLOCK_CLOUD"); h != "" {
-			host = h
+		host := serverHost()
+		if host == "" {
+			return nil, errNoServer
 		}
 		if _, err := d.e.CloudCreate(ctx, p, host); err != nil {
 			return nil, err
@@ -776,7 +782,7 @@ func (d *Daemon) ui() http.Handler {
 		if err != nil {
 			return nil, err
 		}
-		return d.e.Live(ctx, p, 24)
+		return live(d.e.Live(ctx, p, 24))
 	})
 	for _, w := range []string{"slow", "logs", "visit"} {
 		on("GET /live/"+w, func(ctx context.Context, p *engine.Repo, r *http.Request) (any, error) {

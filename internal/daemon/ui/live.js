@@ -106,8 +106,8 @@ function visits(d) {
 export function drawLive(d) {
   const draw = drawLive;
   if (!d.on) return panes("live", [["", [{ key: "on", title: "Switch it on", body: () => panel("See your product while people use it", "Errors, slow pages, log lines and recordings, in one place. It works with the free Sentry libraries, and it costs nothing.",
-    h("p", "This makes a place for your product on revlock.app and writes its address into revlock.toml. Nothing is sent until you put the library into your product."),
-    demo ? null : h("div.acts", act("Switch it on", async () => { S.data.live = await rp("/live/on", {}); draw(S.data.live); pick("live", "setup"); draw(S.data.live); }, ".pri"))) }]]]);
+    !d.server && !demo ? h("p", "This needs a server of your own that takes the reports. The code of one is on GitHub next to Revlock, in the folder cloud. Everything else in Revlock works without it.") : [h("p", "This makes a place for your product on your server and writes its address into revlock.toml. Nothing is sent until you put the library into your product."),
+    demo ? null : h("div.acts", act("Switch it on", async () => { S.data.live = await rp("/live/on", {}); draw(S.data.live); pick("live", "setup"); draw(S.data.live); }, ".pri"))]) }]]]);
   if (d.old || !d.speed) d = { ...d, speed: { pages: [], inside: [], vitals: [], again: [], each: [], alerts: [], health: [] } };
   const g = d.errors?.groups ?? [], live = g.filter((x) => !["resolved", "ignored"].includes(x.status)), sp = d.speed, all = sp.pages.reduce((a, p) => a + p.n, 0), bad = sp.pages.reduce((a, p) => a + p.bad, 0), slow = sp.pages.filter((p) => p.n >= 10).sort((a, b) => b.p95 - a.p95)[0], vs = d.visits?.visits ?? [];
   const tile = (key, n, w, sub) => h("button.tile", { onclick: () => { pick("live", key); draw(d); } }, h("b", n), h("span", w), h("span.dim", sub));

@@ -97,7 +97,9 @@ func (d *Daemon) person(ctx context.Context, r *http.Request, what string) error
 }
 
 func rpID() (id, origin string) {
-	origin = remote.HTTPOrigin(CloudHost)
+	if origin = serverOrigin(); origin == "" {
+		origin = remote.HTTPOrigin(oldHost) // passkeys made there keep their name
+	}
 	u, _ := url.Parse(origin)
 	return u.Hostname(), origin
 }
@@ -191,7 +193,7 @@ func (d *Daemon) personRoutes(m *http.ServeMux) {
 		for _, k := range t.Passkeys {
 			l = append(l, view{k.ID, k.Name, k.Created})
 		}
-		return map[string]any{"keys": l, "ask_here": vault.CanAsk(d.e.Home)}, err
+		return map[string]any{"keys": l, "ask_here": vault.CanAsk(d.e.Home), "server": serverHost() != ""}, err
 	}
 	m.HandleFunc("GET /api/passkeys", func(w http.ResponseWriter, r *http.Request) { v, err := list(); write(w, v, err) })
 	// A new key needs a person at this computer, so a stolen browser link cannot add its own.
@@ -203,7 +205,7 @@ func (d *Daemon) personRoutes(m *http.ServeMux) {
 			b.Name = "a browser"
 		}
 		if err == nil && web == "" {
-			err = errors.New("open the app on revlock.app/app to add a passkey. On this computer Touch ID is used already")
+			err = errors.New("a passkey is added from a browser that a server of your own joined to this computer. Here Touch ID or your password is used already")
 		}
 		if err == nil {
 			err = vault.Person(r.Context(), d.e.Home, "let "+b.Name+" approve deployments")

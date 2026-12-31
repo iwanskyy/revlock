@@ -33,7 +33,7 @@ import (
 // Set by the release build.
 var (
 	version   = "dev"
-	cloudHost = "revlock.app"
+	cloudHost = "" // a server of your own, see cloud/. REVLOCK_CLOUD names one without a new build
 )
 
 const usage = `Revlock: local CI, signed releases and an approval gate for AI agents.
@@ -44,7 +44,7 @@ Start
   projects                   projects here, and others found on this computer
   init [--mirror]            create revlock.toml for this repository
   check [step ...]           run the checks in a local container and sign the result
-  ui [--local]               open the app on revlock.app joined to this computer, or only here
+  ui [--local]               open the app, on this computer or through a server of your own
   status                     branch, check and sync state
 
 Changes and issues
@@ -397,7 +397,7 @@ func run(ctx context.Context, cmd string, args []string) error {
 			return err
 		}
 		if !x.On {
-			return errors.New("not switched on yet: run `revlock cloud`")
+			return errors.New("not switched on yet: run `revlock cloud` with a server of your own")
 		}
 		if x.Errors != nil {
 			for i, g := range x.Errors.Groups {
@@ -689,7 +689,7 @@ func run(ctx context.Context, cmd string, args []string) error {
 		}
 		d := e.Creds(r.Cfg.Ingest.Endpoint).DSN
 		if d == "" {
-			return errors.New("crash reporting is not set up here: run `revlock cloud`")
+			return errors.New("crash reporting is not set up here: run `revlock cloud` with a server of your own")
 		}
 		fmt.Println(d)
 		return nil
@@ -1170,7 +1170,7 @@ func cloud(ctx context.Context, e *engine.Engine, r *engine.Repo, args []string)
 		}
 		x := e.Creds(r.Cfg.Ingest.Endpoint).WebhookSecret
 		if x == "" {
-			return errors.New("crash reporting is not set up here: run `revlock cloud`")
+			return errors.New("crash reporting is not set up here: run `revlock cloud` with a server of your own")
 		}
 		fmt.Println(x)
 		return nil
@@ -1179,6 +1179,9 @@ func cloud(ctx context.Context, e *engine.Engine, r *engine.Repo, args []string)
 		host := cloudHost
 		if h := os.Getenv("REVLOCK_CLOUD"); h != "" {
 			host = h
+		}
+		if host == "" {
+			return errors.New("this needs a server of your own: put its address into REVLOCK_CLOUD and try again. The docs say how to run one. For a copy your team shares, a bucket is enough: set [project] remote")
 		}
 		if _, err := e.CloudCreate(ctx, r, host); err != nil {
 			return err

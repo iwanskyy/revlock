@@ -20,21 +20,21 @@ class Revlock < Formula
 
   on_macos do
     on_arm do
-      url "https://$host/dl/revlock_${v}_darwin_arm64.tar.gz"
+      url "https://github.com/iwanskyy/revlock/releases/download/${v}/revlock_${v}_darwin_arm64.tar.gz"
       sha256 "$(sha darwin_arm64)"
     end
     on_intel do
-      url "https://$host/dl/revlock_${v}_darwin_amd64.tar.gz"
+      url "https://github.com/iwanskyy/revlock/releases/download/${v}/revlock_${v}_darwin_amd64.tar.gz"
       sha256 "$(sha darwin_amd64)"
     end
   end
   on_linux do
     on_arm do
-      url "https://$host/dl/revlock_${v}_linux_arm64.tar.gz"
+      url "https://github.com/iwanskyy/revlock/releases/download/${v}/revlock_${v}_linux_arm64.tar.gz"
       sha256 "$(sha linux_arm64)"
     end
     on_intel do
-      url "https://$host/dl/revlock_${v}_linux_amd64.tar.gz"
+      url "https://github.com/iwanskyy/revlock/releases/download/${v}/revlock_${v}_linux_amd64.tar.gz"
       sha256 "$(sha linux_amd64)"
     end
   end

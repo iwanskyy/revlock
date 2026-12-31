@@ -336,7 +336,7 @@ func Impact(ctx context.Context, e *engine.Engine, r *engine.Repo, name string, 
 		return fmt.Sprintf("Roll %s back from %s to %s", a.Target, e.Environment(ctx, r, a.Target).Active, to), nil
 	case "repo_sync":
 		if r.Cfg == nil || r.Cfg.Project.Remote == "" {
-			return "", errors.New("this repository has no remote yet: run `revlock cloud` or set [project] remote")
+			return "", errors.New("this repository has no remote yet: set [project] remote to a bucket, or run `revlock cloud` with a server of your own")
 		}
 		b := a.Branch
 		if b == "" {

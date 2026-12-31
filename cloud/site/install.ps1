@@ -1,11 +1,11 @@
 # Installs revlock.exe for the current user. Nothing runs as administrator. First test version for Windows.
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
-$base = "https://__HOST__"
+$base = "https://github.com/iwanskyy/revlock/releases/latest/download"
 $dir = Join-Path $env:LOCALAPPDATA "Programs\Revlock"
 if (-not (Get-Command git -ErrorAction SilentlyContinue)) { throw "Git for Windows is required: https://git-scm.com" }
 $arch = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { "arm64" } else { "amd64" }
-$v = (Invoke-WebRequest -UseBasicParsing "$base/dl/VERSION").Content
+$v = (Invoke-WebRequest -UseBasicParsing "$base/VERSION").Content
 if ($v -is [byte[]]) { $v = [Text.Encoding]::UTF8.GetString($v) }
 $v = $v.Trim()
 if ($v -notmatch '^v\d[\w.-]*$') { throw "unexpected version: $v" }
@@ -14,8 +14,8 @@ $tmp = Join-Path ([IO.Path]::GetTempPath()) ([Guid]::NewGuid())
 New-Item -ItemType Directory $tmp | Out-Null
 try {
   Write-Host "Downloading revlock $v for windows/$arch"
-  Invoke-WebRequest -UseBasicParsing "$base/dl/$f" -OutFile "$tmp\$f"
-  Invoke-WebRequest -UseBasicParsing "$base/dl/checksums_$v.txt" -OutFile "$tmp\sums"
+  Invoke-WebRequest -UseBasicParsing "$base/$f" -OutFile "$tmp\$f"
+  Invoke-WebRequest -UseBasicParsing "$base/checksums_$v.txt" -OutFile "$tmp\sums"
   $want = (Get-Content "$tmp\sums" | Where-Object { $_ -match "\s$([regex]::Escape($f))$" }) -replace '\s.*', ''
   $got = (Get-FileHash "$tmp\$f" -Algorithm SHA256).Hash.ToLower()
   if (-not $want -or $want -ne $got) { throw "the checksum does not match, nothing was installed" }

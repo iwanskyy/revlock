@@ -1,0 +1,8 @@
+{
+  // The public site: files only, no program behind them and nothing stored. Published by scripts/site.sh.
+  "name": "revlock-site",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "routes": [{ "pattern": "revlock.app", "custom_domain": true }, { "pattern": "www.revlock.app", "custom_domain": true }],
+  "assets": { "directory": "../public", "html_handling": "auto-trailing-slash", "not_found_handling": "404-page" }
+}

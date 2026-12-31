@@ -8,6 +8,7 @@ import (
 	"encoding/base64"
 	"encoding/binary"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -351,5 +352,30 @@ func TestForgetEverything(t *testing.T) {
 	}
 	if err := d.linkForget(d.ctx); err != nil { // twice is fine
 		t.Fatal(err)
+	}
+}
+
+// Without a server of the person's own nothing is joined to anything, and a line to the one that closed is gone.
+func TestNoServer(t *testing.T) {
+	d, _, _ := setup(t)
+	was := CloudHost
+	CloudHost = ""
+	t.Cleanup(func() { CloudHost = was })
+	t.Setenv("REVLOCK_CLOUD", "")
+	if err := d.saveLink(&link{Host: oldHost, ID: "1", Token: "t", Key: make([]byte, 32)}); err != nil {
+		t.Fatal(err)
+	}
+	if d.link() != nil {
+		t.Error("the line to the closed server is still used")
+	}
+	if _, err := d.webLink(d.ctx); !errors.Is(err, errNoServer) {
+		t.Errorf("a browser was joined without a server: %v", err)
+	}
+	if v := d.chatView(d.ctx); v.On || v.Server != "" {
+		t.Errorf("chats are offered without a server: %+v", v)
+	}
+	t.Setenv("REVLOCK_CLOUD", "own.example")
+	if v := d.chatView(d.ctx); v.Server != "https://own.example" {
+		t.Errorf("the person's own server is not used: %+v", v)
 	}
 }

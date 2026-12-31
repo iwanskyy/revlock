@@ -94,7 +94,7 @@ const nameHere = () => { const u = navigator.userAgent; return (/iPhone/.test(u)
 // The page may load no script by address, except this one. The name can be taken only once, so nothing else can use it.
 const worker = window.trustedTypes ? trustedTypes.createPolicy("revlock-worker", { createScriptURL: () => "/app/sw.js" }).createScriptURL("") : "/app/sw.js";
 async function pushOn() {
-  if ((await Notification.requestPermission()) !== "granted") throw new Error("Your browser does not allow messages from this page. Change it in the browser's settings for revlock.app.");
+  if ((await Notification.requestPermission()) !== "granted") throw new Error("Your browser does not allow messages from this page. Change it in the browser's settings for this address.");
   const { key } = await api("/push/key", {}), reg = await navigator.serviceWorker.register(worker, { scope: "/app/" });
   await navigator.serviceWorker.ready;
   await (await reg.pushManager.getSubscription())?.unsubscribe();
@@ -406,12 +406,12 @@ export function drawSafety(d) {
         d.keys.ask_here && item("On this computer", "Touch ID or your password"),
         d.keys.keys.map((k) => item(k.name, "Passkey, added " + since(k.created_at), sure("Remove", reload(() => api("/passkeys/drop", { id: k.id })), ".lnk"))),
         !d.keys.ask_here && !d.keys.keys.length && h("p.warn", "Nothing proves it yet: this computer cannot ask, and there is no passkey."),
-        web ? [h("p.none.dim", "A passkey lets this device approve with a fingerprint, a face or its code. You confirm adding it once on your computer."), h("div.acts", act("Add this device", reload(keyOn)))] : h("p.none.dim", "To approve from your phone, open Safety there and add it.")),
+        web ? [h("p.none.dim", "A passkey lets this device approve with a fingerprint, a face or its code. You confirm adding it once on your computer."), h("div.acts", act("Add this device", reload(keyOn)))] : d.keys.server && h("p.none.dim", "To approve from your phone, open Safety there and add it.")),
       panel("Messages to you", "The text is encrypted for your device.",
         d.push.can_here && box(d.push.here, "Show them on this computer", "In the corner of the screen where Revlock runs.", (on) => api("/push/here", { on })),
         d.push.devices.map((p) => item(p.name, null, sure("Remove", reload(() => api("/push/drop", { id: p.id })), ".lnk"))),
         web && !canPush() && phone && !installed ? h("p.none", "On an iPhone or iPad, first press Share and then Add to Home Screen. Open Revlock from there, connect it, and come back to this page.")
-          : web ? h("div.acts", canPush() && act("Send them to this device", reload(pushOn)), (d.push.devices.length || d.push.here) && act("Send a test", () => api("/push/test", {}).then(() => toast("Sent")), ".lnk")) : h("p.none.dim", "For your phone, open revlock.app/app there and turn them on under Safety."),
+          : web ? h("div.acts", canPush() && act("Send them to this device", reload(pushOn)), (d.push.devices.length || d.push.here) && act("Send a test", () => api("/push/test", {}).then(() => toast("Sent")), ".lnk")) : d.keys.server && h("p.none.dim", "For your phone, open the app there and turn them on under Safety."),
         calmRow(d)),
       panel("Slack and Discord", "The same messages in a channel of your team. They hold titles, never code.", slackRow(d)),
       panel("People and their rights", "An admin may change rights and end access. A member works on everything. Somebody you invite only to look can change nothing.", d.people.length ? d.people.map(personRow(d)) : h("p.none.dim", "Nobody else is here yet. Invite people on the Team screen."))),

@@ -24,7 +24,7 @@ func openUI(ctx context.Context, home string, args []string) error {
 		return err
 	}
 	u, at := i.UI+"/?token="+i.Token, i.UI
-	if f["local"] == "" {
+	if f["local"] == "" && (cloudHost != "" || os.Getenv("REVLOCK_CLOUD") != "") {
 		var r struct{ URL string }
 		if err := ipc(ctx, home, "POST", "/web", nil, &r); err != nil {
 			fmt.Fprintln(os.Stderr, yellow("warning:"), "the app on the web is not available, opening the one on this computer:", err)

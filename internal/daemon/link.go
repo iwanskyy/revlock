@@ -27,8 +27,29 @@ import (
 	"revlock/internal/remote"
 )
 
-// CloudHost is where chats in a browser reach this machine.
-var CloudHost = "revlock.app"
+// CloudHost is the server that joins this machine to browsers and chats elsewhere. Empty means there is none, and Revlock
+// works on this computer only. Whoever runs a server of their own (see cloud/) names it in REVLOCK_CLOUD.
+var CloudHost = ""
+
+// oldHost ran such a server for everybody up to version 0.14.
+const oldHost = "revlock.app"
+
+var errNoServer = errors.New("Revlock works on this computer only. To reach it from elsewhere, run a server of your own and name it in REVLOCK_CLOUD")
+
+func serverHost() string {
+	if h := os.Getenv("REVLOCK_CLOUD"); h != "" {
+		return h
+	}
+	return CloudHost
+}
+
+// serverOrigin is the address of the server, or empty when there is none.
+func serverOrigin() string {
+	if h := serverHost(); h != "" {
+		return remote.HTTPOrigin(h)
+	}
+	return ""
+}
 
 // link is this machine's end of the line that browser chats and the app on the web use. It exists only after a person switched it on.
 type link struct {
@@ -59,6 +80,9 @@ func (d *Daemon) link() *link {
 	b, err := d.e.Vault.Read(linkFile)
 	var l link
 	if err != nil || json.Unmarshal(b, &l) != nil || l.Token == "" {
+		return nil
+	}
+	if l.Host == oldHost && serverHost() != oldHost { // nobody answers there any more
 		return nil
 	}
 	return &l
@@ -113,14 +137,15 @@ func (d *Daemon) linkOn(ctx context.Context, chat bool) (*link, error) {
 		}
 		return l, nil
 	}
+	host := serverHost()
+	if host == "" {
+		return nil, errNoServer
+	}
 	k, err := ecdh.X25519().GenerateKey(rand.Reader)
 	if err != nil {
 		return nil, err
 	}
-	l := &link{Host: CloudHost, Key: k.Bytes(), NoChat: !chat}
-	if h := os.Getenv("REVLOCK_CLOUD"); h != "" {
-		l.Host = h
-	}
+	l := &link{Host: host, Key: k.Bytes(), NoChat: !chat}
 	var r struct{ ID, Token, URL string }
 	if err := l.api(ctx, "POST", "", map[string]string{"pubkey": base64.StdEncoding.EncodeToString(k.PublicKey().Bytes())}, &r); err != nil {
 		return nil, err

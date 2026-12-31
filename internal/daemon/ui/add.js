@@ -2,7 +2,6 @@
 // somebody asks for it, and nothing is added before they have seen what it holds.
 import { h, S, link, demo, api, upload, act, sure, free, coming, ago, toast, attempt, copy, right, pickRepo, go, rebase } from "./app.js";
 import { startGoal } from "./goals.js";
-import { lang } from "./lang.js";
 import { chooser, chosen, plural, size } from "./choose.js";
 
 const A = { step: "", q: "", all: {}, job: null, found: null, chat: null, adding: null, view: null, gh: null, look: null };
@@ -209,7 +208,7 @@ function memory() {
 const snip = (t) => h("div.copy", h("code.ell", { title: t }, t), h("button.btn.lnk", { onclick: () => attempt(() => copy(t)) }, "Copy"));
 // Claude's link opens its own form with everything filled in. The others have no such link, so the address is copied.
 // A function: `link` comes from app.js, which imports this file, so it is not there yet while this file loads.
-const server = () => `${link ? location.origin : "https://revlock.app"}/mcp`;
+const server = () => `${link ? location.origin : A.chat?.server}/mcp`;
 const chatApps = {
   Claude: { url: () => `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Revlock&connectorUrl=${encodeURIComponent(server())}`, then: ["In Claude press Add, then Connect.", "Revlock asks you once. Press Connect."] },
   ChatGPT: { url: () => "https://chatgpt.com/plugins", copy: true, then: ["Press +, Add custom MCP server, paste the address, choose OAuth.", "Revlock asks you once. Press Connect."] },
@@ -217,6 +216,7 @@ const chatApps = {
 };
 function chats() {
   const c = A.chat ?? { on: false, grants: [], open: [] }, k = A.adding;
+  if (A.chat && !c.server && !c.on) return panel("Chats in the browser", null, h("p.none", "A chat on a web page cannot reach this computer. Download what it built as a ZIP and drop it here, or use a tool on this computer, such as Claude Code or Codex."));
   const save = async (path, d) => { A.chat = await api("/chat/" + path, d); drawAdd(); };
   const add = (name) => h("button.btn" + (name === "Claude" ? ".pri" : ""), { onclick: () => {
     const a = chatApps[name];
@@ -257,14 +257,16 @@ function computer() {
   if (!c) return [coming(4)];
   const cut = (b) => sure("Disconnect", async () => { if (b.me) { await api("/computer/drop", { id: b.id }).catch(() => {}); return link.leave(); } A.me = await api("/computer/drop", { id: b.id }); toast(`${b.name} can no longer see anything here`); drawAdd(); }, ".lnk");
   const left = A.share ? Math.max(0, Math.ceil((A.share.until - Date.now()) / 60000)) : 0;
+  const start = (why) => panel("After a restart", null, h("label.opt", (() => { const b = h("input", { type: "checkbox", onchange: () => attempt(async () => { A.me = await api("/computer/autostart", { on: b.checked }); toast(b.checked ? "Revlock starts with this computer" : "Revlock no longer starts on its own"); }).then(drawAdd) }); b.checked = c.autostart; return b; })(),
+    h("span", h("span.t", "Start Revlock when I log in"), h("span.dim", why))));
+  if (!c.web && !c.browsers.length) return [h("div.grid", h("div", panel("Only on this computer", null, h("ul.plain", h("li", "Your projects, issues and results are kept here. There is no server of ours and no account"), h("li", "The app opens from this computer and no other device can reach it"), h("li", "Code leaves only where you send it: a team copy, a deploy, or an AI tool or chat you connected")), h("p.faint.tight", `${c.host}, Revlock ${c.version}`))), h("div", start("Without it, start Revlock yourself with revlock ui.")))];
   return [h("div.grid", h("div", panel("Connected browsers", null, h("p.none.dim", "These can see and change everything in Revlock on this computer. Disconnect any you do not know. One that is not used for 30 days is disconnected on its own."),
     c.browsers.length ? c.browsers.map((b) => { const l = line(b.name + (b.me ? ", this one" : ""), `Connected ${agoText(b.created_at)}, last used ${agoText(b.used_at)}`, cut(b)); l.classList.add("full"); return l; }) : h("p.none", "None. Revlock is only open on this computer."),
     h("div.acts", act(left ? "New link" : "Connect a browser", async () => { A.share = { ...(await api("/computer/link", {})), until: Date.now() + 600000 }; drawAdd(); }, left ? "" : ".pri")),
     left ? [h("p.none", `Open this link in the other browser, for example on your phone. It works once, for ${plural(left, "minute")}. Send it only to yourself: whoever opens it first gets in.`), snip(A.share.url)] : null)),
-    h("div", panel("After a restart", null, h("label.opt", (() => { const b = h("input", { type: "checkbox", onchange: () => attempt(async () => { A.me = await api("/computer/autostart", { on: b.checked }); toast(b.checked ? "Revlock starts with this computer" : "Revlock no longer starts on its own"); }).then(drawAdd) }); b.checked = c.autostart; return b; })(),
-      h("span", h("span.t", "Start Revlock when I log in"), h("span.dim", "Browsers and chats stay connected after a restart. Without it, start Revlock yourself with revlock ui.")))), panel("What is protected", null, h("ul.plain", h("li", "Your projects, issues and results are kept on this computer, not on revlock.app"), h("li", "Between it and a browser everything is encrypted. The server passes it on and cannot read it"), h("li", "A browser gets in only with a link made on this computer or in a connected browser"), h("li", "Code leaves only where you send it: a team copy, a deploy, or an AI tool or chat you connected")),
-      h("p.faint.tight", `${c.host}, Revlock ${c.version}`)), panel("What revlock.app knows", null, h("p.none.dim", "A number for this computer, for its browsers and for its chats, so that they find each other. Nothing of your projects. Erasing it disconnects all of them. What is on this computer stays."),
-      h("div.acts", sure("Erase what revlock.app knows", async () => { const web = c.browsers.some((b) => b.me); A.me = await api("/computer/forget", {}); toast("Erased. No browser and no chat is connected any more."); if (web) return setTimeout(() => link.leave(), 1500); await loadAdd(); drawAdd(); }, ".dan")), h("p.none", h("a", { href: "https://revlock.app/" + (lang === "pl" ? "pl/" : "") + "privacy", target: "_blank", rel: "noopener" }, "What is stored, and for how long"))))) ];
+    h("div", start("Browsers and chats stay connected after a restart. Without it, start Revlock yourself with revlock ui."), panel("What is protected", null, h("ul.plain", h("li", "Your projects, issues and results are kept on this computer, not on the server"), h("li", "Between it and a browser everything is encrypted. The server passes it on and cannot read it"), h("li", "A browser gets in only with a link made on this computer or in a connected browser"), h("li", "Code leaves only where you send it: a team copy, a deploy, or an AI tool or chat you connected")),
+      h("p.faint.tight", `${c.host}, Revlock ${c.version}`)), panel("What the server knows", null, h("p.none.dim", "A number for this computer, for its browsers and for its chats, so that they find each other. Nothing of your projects. Erasing it disconnects all of them. What is on this computer stays."),
+      h("div.acts", sure("Erase what the server knows", async () => { const web = c.browsers.some((b) => b.me); A.me = await api("/computer/forget", {}); toast("Erased. No browser and no chat is connected any more."); if (web) return setTimeout(() => link.leave(), 1500); await loadAdd(); drawAdd(); }, ".dan"))))) ];
 }
 
 // --- step 1: where is it ---

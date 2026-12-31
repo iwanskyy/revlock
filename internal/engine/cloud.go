@@ -65,7 +65,7 @@ func (e *Engine) API(ctx context.Context, r *Repo, method, path string, in, out 
 	}
 	ep := r.Cfg.Ingest.Endpoint
 	if ep == "" {
-		return errors.New("crash reporting is not set up: run `revlock cloud`")
+		return errors.New("crash reporting is not set up: run `revlock cloud` with a server of your own")
 	}
 	base, err := remote.Base(ep)
 	if err != nil {
@@ -99,7 +99,7 @@ func apiCall(ctx context.Context, method, u, token string, in, out any) error {
 		if json.Unmarshal(b, &x) == nil && x.Error != "" {
 			return errors.New(x.Error)
 		}
-		return fmt.Errorf("Revlock Cloud returned %s", resp.Status)
+		return fmt.Errorf("%s returned %s", req.URL.Host, resp.Status)
 	}
 	if out != nil {
 		return json.Unmarshal(b, out)

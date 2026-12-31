@@ -5,12 +5,11 @@ import json, pathlib, re
 here = pathlib.Path(__file__).parent
 NAV = [("#how", "How it works", "Jak działa"), ("#speed", "Speed", "Szybkość"), ("#agents", "Agents", "Agenci"), ("#security", "Security", "Bezpieczeństwo"), ("#list", "Features", "Funkcje"), ("#source", "Open source", "Open source"), ("/docs", "Docs", "Dokumentacja")]
 TABLE = [
-    ("What the app on this site shows||To, co widać w aplikacji na tej stronie", "Locked on your computer, passed on, opened in your browser. Nothing is stored on the way||Zamykane na twoim komputerze, przekazywane, otwierane w twojej przeglądarce. Po drodze nic nie zostaje", "You, in the browsers you connected||Ty, w podłączonych przeglądarkach"),
-    ("Code, tasks, changes, built files||Kod, zadania, zmiany, zbudowane pliki", "Only with a team copy: encrypted first (AES-256), then sent to us or your own bucket||Tylko z kopią dla zespołu: najpierw szyfrowane (AES-256), potem wysyłane do nas albo do twojego bucketu", "You and the people you invite||Ty i zaproszone osoby"),
-    ("Names and first lines of changed functions||Nazwy i pierwsze linie zmienianych funkcji", "Only with a team copy and live sharing on, encrypted the same way||Tylko z kopią dla zespołu i udostępnianiem na żywo, szyfrowane tak samo", "You and the people you invite||Ty i zaproszone osoby"),
+    ("Code, tasks, changes, results||Kod, zadania, zmiany, wyniki", "Nowhere. They stay on your computer||Nigdzie. Zostają na twoim komputerze", "You||Ty"),
+    ("A copy for your team, if you want one||Kopia dla zespołu, jeśli jej chcesz", "Encrypted first (AES-256), then to a bucket or server of your own||Najpierw szyfrowana (AES-256), potem do twojego bucketu albo serwera", "You and the people you invite||Ty i zaproszone osoby"),
     ("Encryption key||Klucz szyfrujący", "Stays on your computers. An invite carries it to a teammate||Zostaje na twoich komputerach. Do zespołu trafia w zaproszeniu", "You and the people you invite||Ty i zaproszone osoby"),
-    ("Crash reports||Zgłoszenia awarii", "Sent by your app to our service, which groups them. Gone 90 days after the last one||Twoja aplikacja wysyła je do naszej usługi, która je grupuje. Znikają 90 dni po ostatniej awarii", "You, your team and the service. User data, cookies and anything named like a secret are dropped before storing||Ty, zespół i usługa. Dane użytkowników, ciasteczka i wszystko, co z nazwy wygląda na sekret, nie są zapisywane"),
-    ("Files a chat sends you||Pliki, które przysyła czat", "Through the service to your computer. If it is off, they wait up to 14 days, locked for it||Przez usługę do twojego komputera. Gdy jest wyłączony, czekają do 14 dni, zamknięte dla niego", "You and that chat. We keep no copy we could read||Ty i ten czat. Nie trzymamy kopii, którą można by odczytać"),
+    ("What your AI tool reads||To, co czyta twoje narzędzie AI", "To the maker of that tool, under your own account||Do twórcy tego narzędzia, na twoim koncie", "You and that company||Ty i ta firma"),
+    ("Names and versions of packages||Nazwy i wersje pakietów", "To public registries, when packages are checked. Never your code||Do publicznych rejestrów przy sprawdzaniu pakietów. Nigdy kod", "The registries||Rejestry"),
     ("Tests and deploys||Testy i wdrożenia", "Run on your computer||Działają na twoim komputerze", "You||Ty"),
 ]
 def graph(n):

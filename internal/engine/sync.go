@@ -143,7 +143,7 @@ func (e *Engine) link(r *Repo) (*link, error) {
 	}
 	rem := r.Cfg.Project.Remote
 	if rem == "" {
-		return nil, errors.New("this repository has no remote yet: run `revlock cloud` or set [project] remote")
+		return nil, errors.New("this repository has no remote yet: set [project] remote to a bucket, or run `revlock cloud` with a server of your own")
 	}
 	c := e.Creds(rem)
 	if c.TeamKey == "" {

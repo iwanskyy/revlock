@@ -18,7 +18,7 @@ def put(a,b):
     b=pathlib.Path(b); b.unlink(missing_ok=True); b.write_bytes(pathlib.Path(a).read_bytes())
 DEMO=bool(os.environ.get("DEMO")) # sample data, only for looking at the interface while working on it
 if not DEMO: shutil.rmtree(OUT/"demo",ignore_errors=True)
-shutil.copytree(SRC,OUT,ignore=shutil.ignore_patterns("build.py","legal.py","__pycache__",*([] if DEMO else ["demo"])),dirs_exist_ok=True,copy_function=put)
+shutil.copytree(SRC,OUT,ignore=shutil.ignore_patterns("build.py","legal.py","wrangler.jsonc","__pycache__",*([] if DEMO else ["demo"])),dirs_exist_ok=True,copy_function=put)
 UI=SRC.parent.parent/"internal/daemon/ui"
 shutil.copytree(UI/"f",OUT/"f",dirs_exist_ok=True,copy_function=put)
 for n in ("app.js","now.js","review.js","point.js","why.js","motion.js","lang.js","pl.js","add.js","choose.js","panes.js","screens.js","safety.js","relay.js","goals.js","routines.js","results.js","live.js","visit.js","plan.js","desk.js","checkup.js","night.js","effects.js","data.js","paint.js","visual.js","logo.svg"):
@@ -51,4 +51,9 @@ def pair(p): # the same page in the other language, for search engines
 put(SRC.parent/"landing/page.js",OUT/"landing.js")
 for n,b in zip(("index","pl"),landing.pages().values()): (OUT/f"{n}.html").write_text(re.sub(r"<script>.*?</script>",'<script src="/landing.js"></script>',b.decode(),flags=re.S))
 if DEMO: (OUT/"_headers").write_text((SRC/"_headers").read_text().replace("frame-ancestors 'none'","frame-ancestors 'self'").replace("X-Frame-Options: DENY","X-Frame-Options: SAMEORIGIN"))
-if not legal.OPERATOR: print("NOT READY: the terms and the privacy page do not say who runs Revlock. Fill in OPERATOR in cloud/site/legal.py.")
+# SITE=1: only the pages, as they stand at the public address. Without it the app is there too, for a server of your own.
+if os.environ.get("SITE"):
+    shutil.rmtree(OUT/"app",ignore_errors=True)
+    # Links from before the program moved to GitHub, among them those of installers people still have.
+    (OUT/"_redirects").write_text("/dl/* https://github.com/iwanskyy/revlock/releases/latest/download/:splat 302\n/app/* /docs#ui 302\n/app /docs#ui 302\n")
+else: (OUT/"_redirects").unlink(missing_ok=True)

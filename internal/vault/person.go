@@ -9,7 +9,7 @@ import (
 )
 
 // ErrNobody means this computer has no way to tell a person from a program.
-var ErrNobody = errors.New("this computer cannot ask for a fingerprint or password. Approve in the app at revlock.app/app with a passkey")
+var ErrNobody = errors.New("this computer cannot ask for a fingerprint or password. Approve in a connected browser with a passkey")
 
 var one sync.Mutex // one question at a time
 

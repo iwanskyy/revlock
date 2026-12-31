@@ -16,18 +16,18 @@
 <body>
 __HEADER__
 <div class="w docs">
-<nav aria-label="Contents"><a href="#start">Getting started</a><a href="#now">One thing at a time</a><a href="#add">Adding projects</a><a href="#config">revlock.toml</a><a href="#checks">Checks and signatures</a><a href="#ship">Shipping</a><a href="#crashes">Crash reporting</a><a href="#guard">Crash guard</a><a href="#agents">Agents</a><a href="#goals">Goals</a><a href="#effects">Effects</a><a href="#database">Database</a><a href="#night">Night watch</a><a href="#tidy">Tidying up</a><a href="#checkup">Check-up</a><a href="#results">Results</a><a href="#import">Bringing in your tools' memory</a><a href="#chats">Chats in the browser</a><a href="#work">Issues and changes</a><a href="#team">Working as a team</a><a href="#bucket">Your own bucket</a><a href="#github">GitHub</a><a href="#ui">The app</a><a href="#privacy">Data and privacy</a><a href="#source">Source code</a><a href="#remove">Uninstalling</a><a href="/security">Security</a></nav>
+<nav aria-label="Contents"><a href="#start">Getting started</a><a href="#now">One thing at a time</a><a href="#add">Adding projects</a><a href="#config">revlock.toml</a><a href="#checks">Checks and signatures</a><a href="#ship">Shipping</a><a href="#crashes">Crash reporting</a><a href="#guard">Crash guard</a><a href="#agents">Agents</a><a href="#goals">Goals</a><a href="#effects">Effects</a><a href="#database">Database</a><a href="#night">Night watch</a><a href="#tidy">Tidying up</a><a href="#checkup">Check-up</a><a href="#results">Results</a><a href="#import">Bringing in your tools' memory</a><a href="#chats">Chats in the browser</a><a href="#work">Issues and changes</a><a href="#team">Working as a team</a><a href="#bucket">Your own bucket</a><a href="#github">GitHub</a><a href="#ui">The app</a><a href="#privacy">Data and privacy</a><a href="#server">Your own server</a><a href="#source">Source code</a><a href="#remove">Uninstalling</a><a href="/security">Security</a></nav>
 <main>
 <h1>Docs</h1>
 <h2 id="start">Getting started</h2>
 <pre>curl -fsSL https://__HOST__/install.sh | sh</pre>
-<p>Without a terminal, on a Mac: <a href="/dl/Revlock.dmg">download Revlock</a>, open the file and double-click the program. It copies itself into your home folder and opens the app. macOS asks once whether to open a program from the internet: choose <b>Open</b>. Or ask Claude Code or Codex to run the command above for you.</p>
+<p>Without a terminal, on a Mac: <a href="https://github.com/iwanskyy/revlock/releases/latest/download/Revlock.dmg">download Revlock</a>, open the file and double-click the program. It copies itself into your home folder and opens the app. macOS asks once whether to open a program from the internet: choose <b>Open</b>. Or ask Claude Code or Codex to run the command above for you.</p>
 <p>With Homebrew:</p>
 <pre>brew tap revlock/tap https://__HOST__/brew.git
 brew install revlock/tap/revlock</pre>
 <p>On Windows, in PowerShell. This is a first test version and needs Git for Windows:</p>
 <pre>irm https://__HOST__/install.ps1 | iex</pre>
-<p>The script puts one program into <code>~/.local/bin</code>, after comparing its SHA-256 checksum, and opens the app, joined to this computer. Set <code>REVLOCK_NO_OPEN=1</code> to leave that out. To work from the terminal instead, inside a git repository:</p>
+<p>The script puts one program into <code>~/.local/bin</code>, after comparing its SHA-256 checksum, and opens the app. Set <code>REVLOCK_NO_OPEN=1</code> to leave that out. To work from the terminal instead, inside a git repository:</p>
 <pre>revlock init      <span class="d"># writes revlock.toml for your stack</span>
 git add revlock.toml &amp;&amp; git commit -m "Add Revlock"
 revlock check     <span class="d"># runs the checks and signs the commit</span>
@@ -155,7 +155,8 @@ revlock rollback prod v1.2.0</pre>
 <p>Rolling back runs the same command with the older files. Database migrations are not undone, so keep them compatible with the previous version.</p>
 
 <h2 id="crashes">Crash reporting</h2>
-<pre>revlock cloud     <span class="d"># creates the hosted project</span>
+<p>This part needs <a href="#server">a server of your own</a>, because a product that people use has to send its reports somewhere. Everything else in Revlock works without it.</p>
+<pre>revlock cloud     <span class="d"># makes a place for the project on your server</span>
 revlock dsn       <span class="d"># prints the address for the SDK</span></pre>
 <p>Use the official Sentry SDK for your language. Set <code>release</code> to the version you ship, and <code>environment</code> to the name in <code>revlock.toml</code>.</p>
 <pre>import * as Sentry from "@sentry/node";
@@ -174,7 +175,7 @@ Sentry.init({
 
 <h2 id="guard">Crash guard</h2>
 <p>After you ship, the guard counts crashes of kinds that first appeared in the new release. When <code>max_new_crashes</code> arrive within <code>rolling_window</code>, it rolls back. It stops watching after <code>watch_window</code>.</p>
-<p>The rollback runs on the computer that shipped. If that computer does not answer within 15 seconds, the service calls <code>edge_rollback_webhook</code>:</p>
+<p>The rollback runs on the computer that shipped. If that computer does not answer within 15 seconds, your server calls <code>edge_rollback_webhook</code>:</p>
 <pre>[guard.prod]
 edge_rollback_webhook = "https://deploy.example/rollback"</pre>
 <p>The request carries <code>X-Revlock-Signature-256: sha256=…</code>, an HMAC-SHA256 of the body. <code>revlock cloud secret</code> prints the key. The body looks like this:</p>
@@ -238,8 +239,7 @@ pages = ["/", "/pricing"]  # shown before and after a change</pre>
 <h3 id="log">The log</h3>
 <p>Each step of an agent and each decision of yours is written down, chained to the one before. <code>revlock log</code> shows it, <code>revlock log verify</code> says whether anything was changed, added or removed.</p>
 <h3 id="phone">Messages on your phone</h3>
-<p>Open the app on your phone, go to <b>Safety</b> and press <b>Send them to this device</b>. On an iPhone, first add the page to the home screen and open it from there. <b>Add this device</b> lets it approve with its passkey. The text is encrypted for the phone: the push service of Apple, Google or Mozilla passes it on and cannot read it.</p>
-<p>While your computer is off, the page on your phone still takes a thought and sends it when the computer is back. To read documents then, press <b>Keep a copy on this device</b> under Documents first. Both stay in that browser and go when you disconnect.</p>
+<p>With <a href="#server">a server of your own</a> you can open the app on your phone, go to <b>Safety</b> and press <b>Send them to this device</b>. On an iPhone, first add the page to the home screen and open it from there. <b>Add this device</b> lets it approve with its passkey. The text is encrypted for the phone: the push service of Apple, Google or Mozilla passes it on and cannot read it.</p>
 
 <h2 id="routines">Routines</h2>
 <h3 id="forecast">What to expect before work starts</h3>
@@ -318,16 +318,8 @@ pages = ["/", "/pricing"]  # shown before and after a change</pre>
 <p>Run <code>revlock import</code> inside a project. Revlock looks at the memory Claude Code keeps for that folder, at the global instructions of Claude Code and Codex, and at the skills and agents you wrote for Claude Code. It shows every item with its source and changes nothing yet. <code>revlock import --yes</code> keeps them: notes go into Brain, with a kind of decision or fact, and instructions, skills and agents become documents that agents see by name.</p>
 <p>Nothing comes in twice, and an item that holds something that looks like a password or a key stays where it is, and Revlock says so. Conversations are never read: Revlock only reads what you have written down for the tools. The MCP servers of your tools are listed by name and program only, and their arguments and variables are never read. Connect the ones you want with <code>revlock connect</code>.</p>
 <h2 id="chats">Chats in the browser</h2>
-<p class="connect"><a class="btn k" href="https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=Revlock&amp;connectorUrl=https%3A%2F%2F__HOST__%2Fmcp" target="_blank" rel="noopener">Add to Claude</a><button class="btn" data-copy="https://__HOST__/mcp">Copy the address for ChatGPT or Grok</button></p>
-<p>Claude opens with everything filled in: press <b>Add</b>, then <b>Connect</b>. Revlock has to be installed first. This command does it and opens the app, connected to your computer:</p>
-<pre>curl -fsSL https://__HOST__/install.sh | sh</pre>
-<p>ChatGPT, Claude and Grok on the web cannot start a program on your computer. They connect to <code>https://__HOST__/mcp</code> instead. Claude Code, Codex, Cursor and other tools on your computer do not need this: press <b>Connect</b> next to them in Revlock.</p>
-<ol><li>The same buttons are in Revlock under <b>Add project</b>, <b>Let an AI tool bring it in</b>. For ChatGPT and Grok, paste the address in their connector settings.</li>
-<li>A Revlock page opens. In a browser already connected to your computer you just press <b>Connect</b>. Sign-in is OAuth and needs no account.</li>
-<li>In any other browser, press <b>Show a code</b> in the same place in Revlock and type it there.</li></ol>
-<p>Whether a chat may add its own connector, and write with it, depends on the plan you have there. If it may not, download the project as a ZIP and drop it into Revlock.</p>
-<p>A chat can make new projects and note issues. It can read and change an existing project only if you tick it under <b>Projects these chats may read and change</b>. Its changes go to a lane of their own, are checked, and wait for you even when finished work is added by itself. A chat cannot ship, sync, change <code>revlock.toml</code> or see files that are not in git.</p>
-<p>While your computer is off, sent files wait for up to 14 days, encrypted with a key that only your computer has. Reading does not work then. <b>Remove</b> ends one chat's access, <b>Turn off</b> ends all of it.</p>
+<p>ChatGPT, Claude and Grok on the web cannot reach a program on your computer. Download what a chat built as a ZIP and drop it into Revlock. Claude Code, Claude Desktop, Codex, Cursor and other tools on your computer work directly: press <b>Connect</b> next to them, or run <code>revlock connect</code>.</p>
+<p>With <a href="#server">a server of your own</a> a chat in the browser can send projects by itself. The buttons for that are then under <b>Add project</b>, <b>Let an AI tool bring it in</b>. A chat can make new projects and note issues. It can read and change an existing project only if you tick it there. Its changes go to a lane of their own, are checked, and wait for you. A chat cannot ship, sync, change <code>revlock.toml</code> or see files that are not in git.</p>
 <h2 id="lanes">Several agents at once</h2>
 <p>Every piece of work gets a lane: its own folder and branch, started from the last commit that passed its check. Agents open one with <code>work_start</code>. You can do the same:</p>
 <pre>revlock work "Show the item count" --issue STO-32
@@ -372,9 +364,10 @@ revlock pr merge 14</pre>
 <p>Issues and changes live inside git as refs under <code>refs/revlock</code>. They work offline and merge without conflicts when two people edit at once.</p>
 
 <h2 id="team">Working as a team</h2>
+<p>A team shares an encrypted copy of the project in <a href="#bucket">a bucket of your own</a>, or on <a href="#server">a server of your own</a>.</p>
 <pre>revlock sync                 <span class="d"># exchange branches, issues, releases</span>
 revlock invite               <span class="d"># prints a secret for one teammate</span>
-revlock invite --look        <span class="d"># for somebody who may only read</span>
+revlock invite --look        <span class="d"># for somebody who may only read, needs a server</span>
 revlock join rlk1_…          <span class="d"># on their computer</span>
 revlock team revoke ed25519:…
 revlock team cut-off         <span class="d"># new access key, everybody else is out</span></pre>
@@ -395,7 +388,12 @@ remote = "r2://my-bucket/storefront"
 export REVLOCK_R2_ACCOUNT_ID=…
 export REVLOCK_S3_ACCESS_KEY_ID=…
 export REVLOCK_S3_SECRET_ACCESS_KEY=…</pre>
-<p>For other S3 services use <code>s3://bucket/path</code> with <code>REVLOCK_S3_ENDPOINT</code> and, if needed, <code>REVLOCK_S3_REGION</code>. The service must support conditional writes (<code>If-Match</code>), which keep two people from overwriting each other. Crash reporting needs the hosted service.</p>
+<p>For other S3 services use <code>s3://bucket/path</code> with <code>REVLOCK_S3_ENDPOINT</code> and, if needed, <code>REVLOCK_S3_REGION</code>. The service must support conditional writes (<code>If-Match</code>), which keep two people from overwriting each other. Crash reports need a server.</p>
+
+<h2 id="server">Your own server</h2>
+<p>Revlock works without one. A server adds crash reports, the app on your phone and chats in the browser. We do not run one for you. Its code is in the folder <code>cloud</code> <a href="https://github.com/iwanskyy/revlock">on GitHub</a>, and it runs in an account of your own at Cloudflare. The README there says how to set it up.</p>
+<pre>export REVLOCK_CLOUD=revlock.example.com
+revlock daemon stop && revlock ui   <span class="d"># start again, so that it takes effect</span></pre>
 
 <h2 id="github">GitHub</h2>
 <p>You can keep GitHub and use Revlock for the checks. <code>revlock init --mirror</code> adds this section, and <code>revlock mirror</code> pushes the branch and posts the result as a commit status:</p>
@@ -408,35 +406,26 @@ require_attestation = true</pre>
 <p>It uses <code>GITHUB_TOKEN</code>, or the login of the <code>gh</code> program.</p>
 
 <h2 id="ui">The app</h2>
-<p>The app is at <a href="/app/">__HOST__/app</a>. It has no data of its own: it shows and changes what Revlock has on your computer. <code>revlock ui</code> opens it joined to that computer, and only programs on the computer or a browser that is already connected can let another one in.</p>
-<ul>
-<li>To add your phone or another laptop, click the computer's name at the bottom left, or <b>Your computer</b> under <b>Add project</b>, and choose <b>Connect a browser</b>. The link works once, for 10 minutes. Whoever opens it first gets in, so send it only to yourself.</li>
-<li>The same page lists the connected browsers. <b>Disconnect</b> shuts one out at once. A browser that is not used for 30 days is disconnected on its own.</li>
-<li>The computer has to be on, with Revlock running. To have it start on its own after a restart, tick <b>Start Revlock when I log in</b> under <b>Add project</b>, <b>Your computer and connected browsers</b>. Otherwise run <code>revlock ui</code> again.</li>
-<li><code>revlock ui --local</code> opens the same app from your own computer, without this site.</li>
-</ul>
+<p><code>revlock ui</code> opens the app from your own computer. It listens on this computer only, so no other device can reach it. To have it start on its own after a restart, tick <b>Start Revlock when I log in</b> under <b>Add project</b>, <b>Your computer</b>.</p>
 <p>Overview starts with one sentence: whether anything needs you, across all your projects. Below it are the things that do, each with one button, and the work in progress as it moves towards the main branch. Drag the line between a list and its details to resize them. Keys: <code>1</code> to <code>9</code> switch screens, <code>J</code> and <code>K</code> move, <code>/</code> filters, <code>C</code> writes an issue, <code>Shift+R</code> runs the check, <code>Shift+S</code> ships, <code>Shift+A</code> and <code>Shift+X</code> answer an agent, <code>Cmd+K</code> finds anything.</p>
 
 <h2 id="privacy">Data and privacy</h2>
-<p>The program sends no usage data. It contacts the hosted service only for the app on this site, a team copy, chats and crash reports, and only after you start using them.</p>
-<h3 id="app-security">How the app is protected</h3>
+<p>The program sends no usage data and has no server of ours to talk to. What it asks outside, and when, is on <a href="/privacy">the privacy page</a>.</p>
+<h3 id="app-security">If you run your own server</h3>
 <ul>
 <li>Your computer and each browser share a secret of their own. It arrives in the part of a link that browsers do not send to servers, and is replaced as soon as the link is used.</li>
-<li>Every message is encrypted and checked with AES-256-GCM, with new keys for each connection. A message that was changed, repeated, reordered or left out ends the connection. The service passes messages on and stores none of them.</li>
-<li>The browser keeps its key in a form that can be used but not read out, and the page is not allowed to contact any address other than this site.</li>
+<li>Every message is encrypted and checked with AES-256-GCM, with new keys for each connection. A message that was changed, repeated, reordered or left out ends the connection. The server passes messages on and stores none of them.</li>
 </ul>
-<p>What this does not cover: somebody who uses your unlocked computer or a connected browser sees what you see. The page itself is loaded from this site, so you trust it the way you trust the program you installed. If you do not want that, use <code>revlock ui --local</code>. The service sees your IP address, when you are connected and how much is sent.</p>
-<p>What the hosted service stores, for how long and how to erase it is on <a href="/privacy">the privacy page</a>.</p>
+<p>Somebody who uses your unlocked computer or a connected browser sees what you see.</p>
 
 <h2 id="source">Source code</h2>
-<p>Revlock is open source under the <a href="https://github.com/iwanskyy/revlock/blob/main/LICENSE">AGPL-3.0</a> license. The code of the program, the hosted service and this site is <a href="https://github.com/iwanskyy/revlock">on GitHub</a>, with how to build it and how to send a change. Report a security hole <a href="/security">here</a>, not in a public issue.</p>
+<p>Revlock is open source under the <a href="https://github.com/iwanskyy/revlock/blob/main/LICENSE">AGPL-3.0</a> license. The code of the program, the server and this site is <a href="https://github.com/iwanskyy/revlock">on GitHub</a>, with how to build it and how to send a change. Report a security hole <a href="/security">here</a>, not in a public issue.</p>
 
 <h2 id="remove">Uninstalling</h2>
 <pre>revlock daemon stop
 rm ~/.local/bin/revlock
 rm -rf ~/.revlock            <span class="d"># also deletes your encryption keys</span></pre>
-<p>Before that, <b>Your computer, Erase what revlock.app knows</b> removes the numbers of this computer, its browsers and its chats from the service. <code>revlock cloud delete</code> removes a team copy.</p>
-<p>Without the keys, nobody can read the remote copies. Your repositories stay ordinary git repositories.</p>
+<p>Without the keys, nobody can read the copies in your bucket. Your repositories stay ordinary git repositories.</p>
 </main>
 </div>
 __FOOTER__

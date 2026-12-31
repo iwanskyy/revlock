@@ -12,6 +12,7 @@ import (
 // Live is what the running product sent: errors, times, log lines and recordings of visits.
 type Live struct {
 	On     bool            `json:"on"`
+	Server bool            `json:"server"`        // there is a server where it could be switched on
 	DSN    string          `json:"dsn,omitempty"` // this address goes into the product and may be public
 	Errors *CrashReport    `json:"errors,omitempty"`
 	Speed  json.RawMessage `json:"speed,omitempty"`

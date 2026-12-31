@@ -1,6 +1,6 @@
 # Revlock
 
-Local checks, signed releases, crash-triggered rollbacks and an approval gate for AI agents. One Go program plus a Cloudflare Worker.
+Local checks, signed releases, crash-triggered rollbacks and an approval gate for AI agents. One Go program that runs on your computer. `cloud/` holds a server you can run yourself, if you want one.
 
 Free and open source. Live: https://revlock.app (docs at `/docs`)
 
@@ -22,7 +22,7 @@ curl -fsSL https://revlock.app/install.sh | sh
 | `internal/daemon` | Background process, approval gate, UI (`ui/`: `app.js` lists and details, `add.js` adding projects and AI tools, `choose.js` the list of folders to tick, `screens.js` Overview, Brain, Team, `visual.js` drawings), crash stream. `add.go` import, `link.go` the line to browser chats and the app on the web, `web.go` its encrypted sessions |
 | `internal/mcp` | MCP server and its 43 tools |
 | `cloud/src` | Worker: encrypted store, Sentry-compatible ingest, crash guard. `chat.ts`: OAuth and the MCP server for browser chats, and the relay between the app and a computer |
-| `cloud/site` | Website source. `build.py` writes it to `cloud/public`. `app/` is the app at revlock.app/app, made from `internal/daemon/ui`. `DEMO=1` adds a copy with sample data for work on the interface, it is never released |
+| `cloud/site` | Website source. `build.py` writes it to `cloud/public`. `app/` is the app as a server of your own shows it, made from `internal/daemon/ui`; `SITE=1` leaves it out. `DEMO=1` adds a copy with sample data for work on the interface, it is never released |
 
 ## Work on it
 
@@ -38,16 +38,27 @@ Run `python3 cloud/site/build.py HOST` before `wrangler dev`, it creates `cloud/
 ## Release
 
 ```sh
-scripts/release.sh v0.1.1
+scripts/release.sh v0.1.1   # builds for every system and publishes on GitHub Releases, needs `gh auth login`
+scripts/site.sh             # publishes the site, files only
 ```
 
-Apply `cloud/schema.sql` first if it changed: `wrangler d1 execute revlock --remote --file schema.sql`.
+The macOS program is signed on a Mac with the certificate in `~/.config/revlock`. `BUILD_ONLY=folder scripts/release.sh v0.1.1` builds without publishing.
 
-Builds macOS and Linux programs, deploys the Worker and site, uploads the downloads to R2. For another address set `REVLOCK_HOST`; it is compiled into the program as the default cloud.
+## Your own server
 
-Limits on the hosted service are in `cloud/src/index.ts`: 250 MB per project, 9 GB in total, 5,000 projects.
+Revlock runs on one computer and needs no server. One of your own adds crash reports, the app on a phone and chats in the browser. It runs in your account at Cloudflare:
 
-To run a service of your own, create a D1 database and an R2 bucket and put their names, `database_id` and your address in `cloud/wrangler.jsonc`.
+```sh
+python3 cloud/site/build.py YOUR_HOST
+cd cloud
+wrangler d1 create revlock          # put the database_id it prints into wrangler.jsonc
+wrangler r2 bucket create revlock
+wrangler d1 execute revlock --remote --file schema.sql
+wrangler deploy
+REVLOCK_CLOUD=YOUR_HOST revlock ui
+```
+
+`REVLOCK_CLOUD` has to be set whenever Revlock starts. To build it in, add `-X main.cloudHost=YOUR_HOST` to the `-ldflags` of `go build`. Limits are in `cloud/src/index.ts`: 250 MB per project, 9 GB in total, 5,000 projects.
 
 ## License
 

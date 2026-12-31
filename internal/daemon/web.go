@@ -177,7 +177,10 @@ func hostName() string {
 
 func (d *Daemon) webRoutes(m *http.ServeMux) {
 	view := func(r *http.Request) computerView {
-		v := computerView{Host: hostName(), Version: d.version, Web: remote.HTTPOrigin(CloudHost) + "/app/", Browsers: []browserView{}, Starts: autostarts()}
+		v := computerView{Host: hostName(), Version: d.version, Browsers: []browserView{}, Starts: autostarts()}
+		if o := serverOrigin(); o != "" {
+			v.Web = o + "/app/"
+		}
 		if l := d.link(); l != nil {
 			for _, b := range l.Webs {
 				if b.Until == 0 {
