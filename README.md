@@ -22,6 +22,11 @@
   <a href="https://revlock.app/pl">Polski</a>
 </p>
 
+<p align="center">
+  <a href="https://github.com/iwanskyy/revlock/blob/main/assets/readme/demo.mp4"><img src="assets/readme/demo.webp" alt="Watch Revlock at work, 43 seconds" width="100%"></a><br>
+  <sub>Watch it at work, 43 seconds. The real interface with sample data.</sub>
+</p>
+
 ![The overview: what waits for you, what is being worked on and what happened](assets/readme/overview.webp)
 
 ## Why
