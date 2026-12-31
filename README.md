@@ -34,18 +34,7 @@ It works with Claude Code, Codex, Cursor, Gemini CLI, Grok Build, VS Code and Op
 
 ## How it works
 
-```mermaid
-flowchart LR
-  A(You write<br>one sentence) --> B(A plan with<br>small tasks)
-  B --> C{Your yes}
-  C --> D(Agents work<br>side by side)
-  D --> E(Tests in a<br>clean container)
-  E --> F(A second AI<br>looks for mistakes)
-  F --> G{Your yes}
-  G --> H(It is in)
-  E -- failed --> D
-  F -- found something --> D
-```
+![Six steps: you say what you want, you approve the plan, many agents build, every result is tested, a second AI looks, you decide](assets/readme/how.webp)
 
 ## Start
 
