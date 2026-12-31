@@ -26,6 +26,9 @@ for d in "$out"/*-*/; do
   if [ "$os" = windows ]; then (cd "$d" && zip -q -X "$out/revlock_${v}_${os}_${arch}.zip" revlock.exe); continue; fi
   COPYFILE_DISABLE=1 tar -czf "$out/revlock_${v}_${os}_${arch}.tar.gz" -C "$out/$os-$arch" revlock
 done
+# Windows cannot open an archive that is cut short, so every archive is read back before it goes out.
+for f in "$out"/*.zip; do python3 -c 'import sys, zipfile; sys.exit(zipfile.ZipFile(sys.argv[1]).testzip())' "$f" || { echo "$(basename "$f") is broken" >&2; exit 1; }; done
+for f in "$out"/*.tar.gz; do tar -tzf "$f" >/dev/null || { echo "$(basename "$f") is broken" >&2; exit 1; }; done
 (cd "$out" && shasum -a 256 *.tar.gz *.zip *.dmg > "checksums_$v.txt")
 printf '%s\n' "$v" > "$out/VERSION"
 [ -n "${BUILD_ONLY:-}" ] && { cp "$out"/*.tar.gz "$out"/*.zip "$out"/*.dmg "$out"/*.txt "$out/VERSION" "$BUILD_ONLY/"; exit 0; } # for trying a release out
