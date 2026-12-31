@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revlock docs</title>
+<link rel="canonical" href="https://__HOST__/docs">
+<meta name="description" content="Install Revlock, write revlock.toml, ship, set up crash reporting, connect agents and teammates.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/site.css">
+<script src="/site.js" defer></script>
+</head>
+<body>
+__HEADER__
+<div class="w docs">
+<nav aria-label="Contents"><a href="#start">Getting started</a><a href="#now">One thing at a time</a><a href="#add">Adding projects</a><a href="#config">revlock.toml</a><a href="#checks">Checks and signatures</a><a href="#ship">Shipping</a><a href="#crashes">Crash reporting</a><a href="#guard">Crash guard</a><a href="#agents">Agents</a><a href="#goals">Goals</a><a href="#effects">Effects</a><a href="#database">Database</a><a href="#night">Night watch</a><a href="#tidy">Tidying up</a><a href="#checkup">Check-up</a><a href="#results">Results</a><a href="#import">Bringing in your tools' memory</a><a href="#chats">Chats in the browser</a><a href="#work">Issues and changes</a><a href="#team">Working as a team</a><a href="#bucket">Your own bucket</a><a href="#github">GitHub</a><a href="#ui">The app</a><a href="#privacy">Data and privacy</a><a href="#source">Source code</a><a href="#remove">Uninstalling</a><a href="/security">Security</a></nav>
+<main>
+<h1>Docs</h1>
+<h2 id="start">Getting started</h2>
+<pre>curl -fsSL https://__HOST__/install.sh | sh</pre>
+<p>Without a terminal, on a Mac: <a href="/dl/Revlock.dmg">download Revlock</a>, open the file and double-click the program. It copies itself into your home folder and opens the app. macOS asks once whether to open a program from the internet: choose <b>Open</b>. Or ask Claude Code or Codex to run the command above for you.</p>
+<p>With Homebrew:</p>
+<pre>brew tap revlock/tap https://__HOST__/brew.git
+brew install revlock/tap/revlock</pre>
+<p>On Windows, in PowerShell. This is a first test version and needs Git for Windows:</p>
+<pre>irm https://__HOST__/install.ps1 | iex</pre>
+<p>The script puts one program into <code>~/.local/bin</code>, after comparing its SHA-256 checksum, and opens the app, joined to this computer. Set <code>REVLOCK_NO_OPEN=1</code> to leave that out. To work from the terminal instead, inside a git repository:</p>
+<pre>revlock init      <span class="d"># writes revlock.toml for your stack</span>
+git add revlock.toml &amp;&amp; git commit -m "Add Revlock"
+revlock check     <span class="d"># runs the checks and signs the commit</span>
+revlock ui        <span class="d"># opens the app, joined to this computer</span></pre>
+<p><code>init</code> recognises Node, Go, Rust and Python projects. For anything else, choose an image and write the steps yourself. Checks run in containers, so Docker, Colima or Podman has to be running. <code>revlock help</code> lists every command.</p>
+
+<h2 id="now">One thing at a time</h2>
+<p>The app opens on <b>Now</b>. It shows the one thing to do next in all your projects, why it is that one, and a button. <b>Later</b> puts it off for an hour, until the evening, tomorrow or Monday. <b>Show the rest</b> opens the list behind it.</p>
+<ul><li><b>Where you left off</b> appears when you come back after a few hours: what you did last, what changed since, the next step.</li>
+<li><b>Write it down</b> keeps a thought. Press <code>N</code> anywhere, or run <code>revlock jot "…"</code>. Revlock puts it into the project whose words it shares, and lets you take that back. When it is not sure, it asks which one.</li>
+<li><b>Open right now</b> lists what was begun in every project. Choose how many may be open at once. One more, and Revlock asks what to put away. Nothing of it is lost.</li>
+<li><b>Show details</b> in the side bar turns on branches, commits, checks and the screens for them. The language button beside it switches between English and Polish.</li></ul>
+<p>Under <b>Safety, Messages to you</b>, only what cannot go on without you interrupts. The rest comes once a day at an hour you choose.</p>
+
+<h2 id="add">Adding projects</h2>
+<p>Choose <b>Add project</b> in the interface. It goes in three steps:</p>
+<ol><li><b>Where it is.</b> A folder, GitHub, a ZIP file, a link or an AI tool. Revlock looks nothing up before you choose.</li>
+<li><b>What comes in.</b> You see every folder and file, what stays out on its own and why, and what Revlock will do. Untick what you do not want. Nothing is added until you press Add.</li>
+<li><b>Done.</b> The project opens, and its first check starts if you asked for it.</li></ol>
+<p>In a folder without a history, what you untick stays out of it. In a project that already has one, it is only hidden from Brain, and <b>Choose folders</b> there brings it back.</p>
+<p><b>Take out</b>, on the same screen, removes a project from Revlock. Its folder, files and git history stay. AI tools cannot bring it back without <code>project_add</code>.</p>
+<p>In the terminal the project is added right away:</p>
+<pre>revlock add .                     <i># the folder you are in</i>
+revlock add owner/repo            <i># from GitHub, with issues and pull requests</i>
+revlock add https://example.com/project.git
+revlock add ~/Downloads/app.zip
+revlock projects                  <i># what is here, and what was found on this computer</i></pre>
+<p>A folder stays where it is. Everything else goes to <code>~/Revlock</code>, or to the folder in <code>REVLOCK_PROJECTS</code>. A folder without git gets a history. Files such as <code>.env</code>, private keys, installed packages and anything over 50 MB stay out of it.</p>
+<p>Revlock adds one commit with <code>revlock.toml</code>. A check started from the interface needs a running container program.</p>
+<p>If you press <b>Look for projects</b>, Revlock looks up which folders Claude Code, Codex, Grok Build, Gemini CLI, OpenCode, Cursor, VS Code, Windsurf and Antigravity have worked in. It reads the folder names, not your conversations.</p>
+<p><b>Something new</b> starts a project from nothing: a website, an app, a small tool or a service. Its first files work and have a test. What you wrote about it waits under Goals.</p>
+<h3 id="move">Moving from GitHub</h3>
+<p>Branches, tags, issues, pull requests and their comments, also those on lines of code, come along with their numbers, authors and dates. For private projects, press <b>Sign in to GitHub</b> once under <b>Add project</b>. It uses GitHub's own program, <code>gh</code>. <b>Update</b>, or the same <code>revlock add</code> again, brings in only what is new, so you can use both for a while.</p>
+<p>With <b>Keep both sides the same</b>, under Safety and off at first, new issues, comments, titles, texts and states also go from here to GitHub, under your name, from the moment you turn it on. Code never goes along, and neither does what an AI tool wrote.</p>
+<p>Release notes, Actions workflows, wikis and attached pictures are not copied. Pictures in issues keep pointing to GitHub.</p>
+<h2 id="config">revlock.toml</h2>
+<p>This is the only file Revlock adds to your repository. Unknown keys are an error, so a typo cannot silently turn something off.</p>
+<pre>[project]
+name = "storefront"
+default_branch = "main"
+
+[runner]
+image = "node:24-slim"
+cache = ["/root/.npm"]          <span class="d"># kept between runs</span>
+timeout = "10m"
+
+[[check]]
+name = "test"
+run = "npm ci &amp;&amp; npm test"
+
+[[check]]
+name = "build"
+run = "npm run build"
+artifacts = ["dist"]            <span class="d"># kept for deploys and rollbacks</span>
+
+[deploy.prod]
+command = "npx wrangler deploy"
+healthcheck = "https://shop.example/health"
+healthcheck_timeout = "30s"
+
+[guard.prod]
+watch_window = "15m"
+max_new_crashes = 10
+rolling_window = "3m"
+on_breach = "auto_rollback"     <span class="d"># or "triage_only"</span></pre>
+<div class="scroll"><table>
+<tr><th scope="col">Key</th><th scope="col">Meaning</th></tr>
+<tr><td><code>runner.engine</code></td><td><code>container</code> by default. <code>host</code> runs the steps directly on your computer, without isolation. A person has to allow it once.</td></tr>
+<tr><td><code>runner.network</code></td><td>Left out, the checks reach package registries and the addresses in <code>allow</code>, nothing else. <code>none</code> cuts them off. <code>open</code> or the name of a Docker network gives more, once a person allowed it.</td></tr>
+<tr><td><code>runner.allow</code></td><td>More addresses for the checks, such as <code>["api.stripe.com", "*.example.com"]</code>. A person has to allow each once.</td></tr>
+<tr><td><code>runner.memory</code></td><td>The most memory a check may take, such as <code>4g</code>. By default four fifths of what the container engine has.</td></tr>
+<tr><td><code>runner.isolation</code></td><td><code>gvisor</code> or <code>kata</code>: a kernel apart from yours, for code from people you do not know. Both are free and have to be installed in your container engine first.</td></tr>
+<tr><td><code>runner.env</code></td><td>Variables for the checks. Do not put secrets here, the file is committed.</td></tr>
+<tr><td><code>deploy.*.healthcheck_contains</code></td><td>Text the response must contain. <code>{version}</code> and <code>{commit}</code> are filled in, here and in the address.</td></tr>
+<tr><td><code>deploy.*.auto_rollback</code></td><td><code>true</code> by default: a failed healthcheck brings the previous version back.</td></tr>
+<tr><td><code>release.require_attestation</code></td><td><code>true</code> by default: only signed commits ship.</td></tr>
+</table></div>
+
+<h2 id="own-rules">Your own rules and notes</h2>
+<p>In Brain, under <b>Rules</b>, write code that must not come in, the way it looks: <code>console.log(...)</code>. Three dots stand for anything, <code>$X</code> for any one thing, and <code>$X == $X</code> means twice the same. You can name an exception and a reason. <b>See where it is today</b> shows the places first. New work that holds such code does not go in, in any language, and what is there already may stay.</p>
+<p>In notes and documents, <code>[[a name]]</code> leads to another note, a document, a file, a feature or an issue. Each of them also shows where it is named.</p>
+<p>In Brain, under <b>Files</b>, open a file and ask how it is connected with another one. Revlock shows the shortest way, with the line for each step. AI tools can ask the same.</p>
+
+<h2 id="checks">Checks and signatures</h2>
+<p>The committed source is copied into a fresh container. Your working folder is not mounted, and the <code>.git</code> folder is left out. Steps run in order and stop at the first failure. <code>revlock logs</code> prints only the lines around errors, <code>--all</code> prints everything.</p>
+<p>A commit is signed when every step passes and nothing is uncommitted. The Ed25519 signature covers the commit, the config, the image digest and the hash of each artifact. With local changes the checks still run, but nothing is signed.</p>
+<h3 id="allow">What the checks may do</h3>
+<p>When <code>revlock.toml</code> asks for more than usual, the check stops and says so. Allow it in the app under <b>Safety</b>, or in a terminal. What was allowed is kept on your computer, so a change to the file cannot bring it along.</p>
+<pre>revlock allow                <span class="d"># shows what is asked for, and asks you</span>
+revlock allow list
+revlock allow withdraw "reach api.example.com"</pre>
+<h3 id="secrets">Passwords and packages</h3>
+<p>Every check searches the changes for passwords and keys: those of known services by their form, and any other by its name and the text around it. It all happens on your computer. A sure match stops the signature and any push. If it is only an example, run <code>revlock allow secret ID</code> with the number from the message.</p>
+<p>Say <b>It is harmless</b> or <b>It is a real key</b> next to a find, and the next ones like it in this project are judged better. Numbers about the find are kept, never the value.</p>
+<p><code>revlock leaks</code> looks through all files and every version there ever was. In the app it is under Safety, Leaks. It also names places where a key can get out without being written down: a log that prints all settings, a setting that ends up in the web page, or a GitHub workflow that runs a stranger's text.</p>
+<p>What Revlock hands to an AI tool goes through the same search. A sure match is replaced by <code>[hidden by Revlock]</code>.</p>
+<p>New packages with names close to well-known ones, or from odd sources, are pointed out. Under <b>Safety</b> you can also have them compared with the list of harmful packages at osv.dev. That sends names and versions, so it is off until you turn it on.</p>
+<h3 id="before">Before you install a package</h3>
+<p>Under Safety, <b>Before you install</b>, or with <code>revlock look npm NAME</code>, Revlock reads the code of a package from npm, PyPI or crates.io before it gets onto your computer. It says whether it takes passwords, hides something or runs by itself, how old the version is, and whether the name imitates another one. Nothing of it is installed or run. <code>revlock guard on</code> puts a check before npm, pnpm, yarn, pip and uv on your computer: names and versions are compared with the public list of harmful packages before anything is installed. <code>revlock guard off</code> takes it away again. With the public list turned on, every check reads new packages the same way and says what a new version can do that the old one could not. It looks for known tricks, so a clean answer is no proof.</p>
+<h3 id="holes">Holes in your code</h3>
+<p>Under <b>Safety</b>, Revlock follows what a stranger can send, through functions and files, to the place where it does harm: a database, a command, a file, a page. It reads Java, C#, JavaScript, TypeScript, Python, PHP and Go, also inside Vue and Svelte files. Each find says where the value comes in and what to do. <b>Sure</b> means it reaches the place untouched, <b>look</b> means somebody should check. It runs on your computer and asks no AI. <b>Let an AI sort them</b> is the one exception, and only when you press it: your AI tool reads the finds and says which are real and which are false alarms. It does not see everything: <a href="/compare#same">how much it finds</a> is measured.</p>
+<p>Next to it stand the known holes in your packages, with the version that closes them and the place where your code calls the function with the hole, when the public list names one. For JavaScript, Python and Go it also follows the call through other people's packages. It finds risky settings in Docker, Kubernetes, GitHub Actions, Terraform, CloudFormation, SAM, Azure ARM and Bicep, Supabase, Firebase and nginx files.</p>
+<h3 id="live">Your live page</h3>
+<p>Under Safety you can enter the address of your page. Revlock asks it about thirty harmless questions: is it encrypted, can files be downloaded that should not be there, do the scripts hold keys. It changes nothing and looks only when you press the button. Enter only pages that belong to you.</p>
+<h3 id="image">Container image</h3>
+<p>Under Safety you can pick an image that is on your computer. Revlock opens it without starting it and shows old system parts, packages with known holes, and keys that were deleted while building but are still inside. The names and versions of its packages go to osv.dev only if you turned that on under Packages.</p>
+<p><b>What to build on</b> reads the image from your Dockerfile and smaller ones that do the same, straight from their registry, and counts the known holes of today. When a signature lies next to the image, Revlock checks it with Sigstore and names who made it. If somebody else signs the same image next time, it warns you. <b>Pin this exact image</b> gives you the line for your Dockerfile.</p>
+<h3 id="ways">Ways in, and the report</h3>
+<p><b>Ways in</b> joins all finds into the paths an attacker could take, and shows which repair closes the most of them. <b>Report</b> sets the finds against OWASP, SOC 2 and ISO 27001 for a customer or an auditor. It is not a certificate.</p>
+<h3 id="outside">Cloud account, server and this computer</h3>
+<p><b>Cloud account</b> asks Amazon, Google or Microsoft with their own tool, which you signed in to yourself. <b>Server</b> looks at a server of yours over SSH. Both only read. <b>This computer</b> shows which programs, extensions and AI tools are installed, whether keys lie open, and whether the disk and the firewall are on. Only look at accounts and servers that belong to you.</p>
+<h3 id="shield">Shield in your app</h3>
+<p>One file for Node, Python or Ruby that goes into your program. It watches each request and notices when text from outside becomes part of a database question, a command, a file path or an inner address. At first it only watches. With <code>REVLOCK_SHIELD=block</code> it stops the request.</p>
+<h3 id="pr-look">Pull requests on GitHub</h3>
+<p><code>revlock pr-look NUMBER</code>, or <b>Pull requests</b> under Safety, reads what a pull request adds: holes, passwords and new packages. The remarks are written on GitHub, under your name, only when you press the button.</p>
+<h3 id="attack">Attack by an AI</h3>
+<p>Your own AI tool reads the code like an attacker. A hole counts only when it can prove it with a test in a closed container. Then it closes the hole, and the repair waits for your yes. It never touches your running page. This uses tokens of your AI tool, up to the limit you set.</p>
+<p>A signature proves that a trusted machine reported a pass. It does not prove that the machine itself was honest.</p>
+
+<h2 id="ship">Shipping</h2>
+<pre>revlock ship v1.4.0          <span class="d"># asks before deploying</span>
+revlock rollback prod        <span class="d"># back to the previous version</span>
+revlock rollback prod v1.2.0</pre>
+<p>The deploy command runs on your computer, in a clean folder with the source of that commit and its stored artifacts, using the logins your terminal already has. It receives <code>REVLOCK_VERSION</code>, <code>REVLOCK_ENV</code>, <code>REVLOCK_COMMIT</code>, <code>REVLOCK_ACTION</code> (<code>ship</code> or <code>rollback</code>), <code>REVLOCK_PREVIOUS_VERSION</code> and <code>REVLOCK_REPO</code>.</p>
+<p>Rolling back runs the same command with the older files. Database migrations are not undone, so keep them compatible with the previous version.</p>
+
+<h2 id="crashes">Crash reporting</h2>
+<pre>revlock cloud     <span class="d"># creates the hosted project</span>
+revlock dsn       <span class="d"># prints the address for the SDK</span></pre>
+<p>Use the official Sentry SDK for your language. Set <code>release</code> to the version you ship, and <code>environment</code> to the name in <code>revlock.toml</code>.</p>
+<pre>import * as Sentry from "@sentry/node";
+
+Sentry.init({
+  dsn: process.env.REVLOCK_DSN,
+  release: "v1.4.0",
+  environment: "prod",
+  <span class="d">// Without this the SDK drops an error that repeats, and the guard undercounts.</span>
+  integrations: (list) =&gt; list.filter((i) =&gt; i.name !== "Dedupe"),
+});</pre>
+<p>Each new kind of crash becomes one issue. It holds the stack, the last events before the crash, the release that introduced it and the diff from the version before. Source maps listed among the artifacts are applied on your computer. A crash that returns after its issue was closed reopens it.</p>
+<h3 id="running">Speed, log lines and recordings</h3>
+<p>The screen <b>Live</b> shows what your finished product says about itself. The same libraries also send how long pages and database questions take, log lines, and recordings of what somebody saw before an error. Turn on what you want in the library: <code>tracesSampleRate</code>, <code>enableLogs</code> and <code>replayIntegration()</code>. Times stay for 30 days, log lines and recordings for 7. Recordings hide all text and pictures unless you allow them. Tell your visitors in your privacy policy.</p>
+<p>A project stores up to 250 MB and 1,000 kinds of crash, and accepts 3,000 events a minute.</p>
+
+<h2 id="guard">Crash guard</h2>
+<p>After you ship, the guard counts crashes of kinds that first appeared in the new release. When <code>max_new_crashes</code> arrive within <code>rolling_window</code>, it rolls back. It stops watching after <code>watch_window</code>.</p>
+<p>The rollback runs on the computer that shipped. If that computer does not answer within 15 seconds, the service calls <code>edge_rollback_webhook</code>:</p>
+<pre>[guard.prod]
+edge_rollback_webhook = "https://deploy.example/rollback"</pre>
+<p>The request carries <code>X-Revlock-Signature-256: sha256=…</code>, an HMAC-SHA256 of the body. <code>revlock cloud secret</code> prints the key. The body looks like this:</p>
+<pre>{
+  "event": "auto_rollback",
+  "rollback_id": "rb_…",
+  "project_id": "…",
+  "environment": "prod",
+  "bad_release": "v1.4.0",
+  "rollback_to": "v1.3.2",
+  "top_fingerprint": "…",
+  "reason": "10 new crashes within 180s",
+  "timestamp": 1798378322
+}</pre>
+<p>With no webhook and no computer online, nothing is rolled back. The issue says so and is marked urgent the next time you use Revlock.</p>
+
+<h2 id="agents">Agents</h2>
+<pre>revlock connect               <i># which tools are on this computer</i>
+revlock connect claude codex  <i># or --all</i></pre>
+<p>This adds Revlock to the settings of Claude Code, Claude Desktop, Codex, Cursor, Grok Build, Gemini CLI, VS Code, Windsurf or OpenCode. The old file is kept next to it as <code>.before-revlock</code>, and <code>--off</code> takes Revlock out again. The same switches are under <b>Add project</b>.</p>
+<p>Then ask for what you want: “Add this project to Revlock” or “Open the shop project in Revlock”.</p>
+<p>For other clients, add a server that runs <code>revlock mcp</code> over stdio. Agents get 43 tools for adding projects, the project map, parallel work, diffs, checks, logs, issues, changes, crashes and releases.</p>
+<p>Pushing, shipping and rolling back always wait for a person, for up to five minutes. Approve in the interface, or with <code>revlock approve</code> and <code>revlock reject "reason"</code>. You can add tools that need approval, but the file cannot remove these three:</p>
+<pre>[mcp]
+require_approval = ["issue_create"]</pre>
+<p>Your yes needs proof that it is you: Touch ID or your password on the computer, a passkey in the browser. Under <b>Safety</b> you also set what AI tools may do: allowed, ask me, or never, for all of them or for one.</p>
+<p>The gate covers Revlock's tools. An agent that you start yourself in a terminal has your account's rights and can run your deploy command by hand. Give it the work from Revlock instead:</p>
+<h3 id="give">Giving work to an agent</h3>
+<p>Open an issue and press <b>Give to Claude Code</b> or <b>Give to Codex</b>. Revlock starts the tool you already have, with its own login, in a separate copy of the project. You see every step as it happens, what it used, and can stop it. When it is done, the result is checked and waits for your review.</p>
+<ul>
+<li>It runs in a sandbox: it writes only in its copy, does not see your SSH keys, cloud logins or other projects, and reaches only its own service and package registries. On Linux the sandbox needs <code>bubblewrap</code>, for example <code>sudo apt install bubblewrap</code>. Windows has none, so run Revlock inside WSL there.</li>
+<li>One task takes at most 45 minutes and, with Claude Code, 5 dollars of use. Three can work at once.</li>
+<li>With <b>Give new crashes to an agent</b>, off at first, a new crash of the live product starts one on its own, at most five a day.</li>
+<li>A commit made this way shows which task it came from, who gave it and what it used.</li>
+</ul>
+<p><b>Let several try</b> gives the same issue to as many as you pick, the same tool twice if you like. Each works in its own copy, you see the answers side by side with their change, check and cost, and <b>Take this one</b> adds it to the main code and drops the others. None goes in by itself. Each one costs.</p>
+<h3 id="swarm">A swarm</h3>
+<p>Under Issues, <b>Swarm</b>: say how many of each tool, and they work through what is under To do, the urgent first. Ten may work at once, and you can raise that to 50. Each takes the next issue whose files nobody else is in, as far as that can be told from the words of the issue. Each is told who else is at work and in which files, and can read that list again while it works. When one is done it takes the next. <b>Stop the swarm</b> ends them all, their work stays in their lanes, and the next swarm goes on with it first. A tool that hits its limit or fails twice is taken out.</p>
+<h3 id="tools">Which tools</h3>
+<p>Claude Code and Codex are followed step by step and can be held to a budget. Cursor, Gemini CLI, Copilot, OpenCode, Amp, Aider and others are started from their own documentation: they run in the same closed copy, but Revlock sees only what they print, cannot hold them to a budget, and they have not all been tried. <code>revlock agent</code> lists them. Add your own with <code>revlock agent add NAME -- program {prompt}</code>, or a tool you have with another model: <code>revlock agent add quick --like claude-code --model haiku</code>.</p>
+<p>Something on your page looks wrong? Under <b>New issue</b> is <b>Point at it</b>: drag it to your bookmarks bar, press it on your page, then press the thing. Its address, place, look and HTML are copied, ready to paste into the issue. Form values are left out, but text on the element is included, so read it before you paste.</p>
+<h3 id="relay">When an agent stops halfway</h3>
+<p>An agent that runs out of its usage limit, fails or is stopped leaves its work in place: unfinished edits are committed on its branch, and the lane keeps what it did last. Press <b>Go on with …</b> under Agents or Team, and any installed tool continues there. It gets the commits, the last check result, what is left and what did not work. Agents hand over by themselves with <code>work_handover</code> and pick up with <code>work_take</code>, also on another computer once the branch was synced.</p>
+<p><b>Let another AI go on when one runs out</b>, under Safety and off at first, does this without you. A tool that hit its limit in the last six hours is not asked again.</p>
+<h3 id="second">A second AI looks</h3>
+<p>On finished work, press <b>Let … look at it</b>. The second agent gets a throwaway copy with the change merged in. It cannot commit, start work or change anything, and only an agent that Revlock started for this can give a verdict. The verdict is signed and belongs to one exact commit: after any change it no longer counts.</p>
+<p>With <b>Nothing goes in before a second AI has looked</b>, off at first, every piece of agent work waits for this. Problems go back to the agent that wrote it, and there are at most three looks. Work with a problem or an unproven point stays out until you decide to add it anyway, which the log keeps. The release you approve says how many changes in it were looked at. Another tool is preferred. With only one installed, a new session of the same tool looks, and Revlock says so. Each look may cost up to $2 of your tool's usage.</p>
+<h3 id="proof">Proof for what must work</h3>
+<p>Open an issue and write under <b>What must work</b> one point per line, in plain words. An agent can fill this in only while it is empty. The agent that looks names a command for each point, and Revlock runs it in a clean container on the merged code, after your checks. Each point ends as works, does not work or not proven, with the command and its output. The command is written by an AI, so open <b>How it was tried</b> when a point matters.</p>
+<p>For pictures of a page, tell Revlock how to start the site and have Chrome, Edge, Brave or Chromium installed:</p>
+<pre>[preview]
+command = "npm run preview"
+port = 4173
+pages = ["/", "/pricing"]  # shown before and after a change</pre>
+<p>The page is opened with an empty browser profile and cannot reach the internet or other programs on your computer. Pictures stay on the computer that made them. Proofs need checks that run in a container.</p>
+<p>When a point is about using the page, the agent that looks names the steps: press this, type that, see this. Revlock does them itself in that browser and films it. Under the proof, press <b>Watch the film</b>. Each step says whether it worked, and pressing one jumps to its place. Films take up to 90 seconds, stay on the computer that made them and are not made on Windows.</p>
+<h3 id="ask">Questions to you</h3>
+<p>An agent asks with <code>ask_person</code> and two to four ready answers. The question appears on Overview and as a message on your phone. If you do not answer within four minutes, an agent that Revlock started saves its work and starts again when you do. The answer is kept as a decision, and the same question is answered from it.</p>
+<h3 id="scores">Which AI does what best</h3>
+<p>Safety shows how much of each tool's finished work went in, how much was right the first time, and what it took. An issue names the tool that fits, once a tool has finished at least three pieces of similar work. Before that it says that it does not know yet.</p>
+<h3 id="log">The log</h3>
+<p>Each step of an agent and each decision of yours is written down, chained to the one before. <code>revlock log</code> shows it, <code>revlock log verify</code> says whether anything was changed, added or removed.</p>
+<h3 id="phone">Messages on your phone</h3>
+<p>Open the app on your phone, go to <b>Safety</b> and press <b>Send them to this device</b>. On an iPhone, first add the page to the home screen and open it from there. <b>Add this device</b> lets it approve with its passkey. The text is encrypted for the phone: the push service of Apple, Google or Mozilla passes it on and cannot read it.</p>
+<p>While your computer is off, the page on your phone still takes a thought and sends it when the computer is back. To read documents then, press <b>Keep a copy on this device</b> under Documents first. Both stay in that browser and go when you disconnect.</p>
+
+<h2 id="routines">Routines</h2>
+<h3 id="forecast">What to expect before work starts</h3>
+<p>An issue and a plan show a likely cost, the time and how much similar work was right the first time. It is counted from the finished work in this project, similar work first, and not guessed by a model. With fewer than three finished tasks Revlock says that it does not know yet. Safety shows how often these forecasts held.</p>
+<h3 id="jobs">Work that comes back</h3>
+<p>Under <b>Routines</b>, pick a ready job or write your own, and choose every day, every week or when the newest version fails its check. Every job has a limit for one time and one for the month, and switching it on asks for Touch ID, your password or a passkey. Nothing is on before you choose it. The computer has to be on. A time that was missed is made up once. When there was nothing to change, no work is left behind. What a job makes waits for you like all other work. <code>revlock jobs</code> prints the list.</p>
+<h3 id="recipes">Recipes</h3>
+<p>A recipe says how a kind of work is done here: the steps, what must work at the end and the files it usually changes. Revlock suggests one when similar work came up again and went well, and agents can suggest them too. Agents follow only the ones you kept. Choose one in an issue or a job, or press <b>Make a recipe of it</b> on finished work.</p>
+<h3 id="lessons">What went wrong</h3>
+<p>Failed checks, conflicts, broken structure and the findings of a second AI are collected and grouped. Where Revlock knows a rule that would prevent it, or the second AI worded one, you make it a rule with one press, change it first or put it away. A rule in words is told to every agent but not checked. Finished work shows what it cost against what was expected.</p>
+
+<h2 id="goals">Goals</h2>
+<p>Open <b>Goals</b>, write what you want to have at the end and press <b>Make a plan</b>. An agent reads the project in a throwaway copy and proposes one to 15 tasks. For each it says what to do, what must work at the end and which tasks come first. Read it, take the tick away from what you do not want, set a limit and press <b>Start</b>. Starting asks for Touch ID, your password or a passkey. </p>
+<p>You can also just tell the idea to Claude Code or another connected agent. It writes the goal and its plan with <code>goal_plan</code> and asks for the start with <code>goal_start</code>. The question with the plan and the limit appears under <b>Now</b>, and nothing begins before you press <b>Yes</b> there.</p>
+<ul>
+<li>Revlock, not a model, keeps the order. Tasks that do not need each other and do not change the same files run side by side, up to three agents at once. With several tools, the one that did best at similar work here gets the task. Without enough results they take turns.</li>
+<li>A task is done when its check passed, a second AI found nothing wrong and every point is proven. Then you press <b>Add to main</b>, or it goes in by itself if you chose that. What cannot be proven by a command always waits for you.</li>
+<li>Problems go back to an agent with the reason. After two failed tries another tool takes over, if you have one. After four tries the task stands still and you see why.</li>
+<li>The plan and the state of every task are kept in the project. When the computer restarts or Revlock is closed, the work goes on from its last commit. An agent that you stopped by hand stays stopped.</li>
+<li>The limit covers the whole goal: planning, work, looks and repeats. At the limit everything stops. Claude Code reports what its work would cost. Codex does not, so its runs are only counted and limited in number and time. A run that was cut off counts as one dollar a minute.</li>
+</ul>
+<h2 id="effects">Effects</h2>
+<p><b>Effects</b> shows finished work without any code: one sentence on what changed, and the page before and after. Pull the line to compare. A frame shows where the page changed. If the work was proven by using the page, the film is there too. Below are the changes to the database in plain words, if there are any.</p>
+<p>For the pictures Revlock starts your site twice, with the code before and after, in closed containers. It needs <code>[preview]</code> as described under <a href="#proof">Proof</a>, a container runtime and Chrome, Edge, Brave or Chromium. If the project does not say how it starts, press <b>Let an agent find out</b>. Revlock looks at up to four pages for each piece of work.</p>
+<p><b>Take it out again</b> prepares a change that removes only this work and keeps everything after it. It goes through the same check as all other work. If later work builds on it, Revlock says so instead of guessing.</p>
+
+<h2 id="database">Database</h2>
+<p>This page appears when the project has SQL migrations, a <code>schema.sql</code>, a Prisma schema or a SQLite file. It shows the tables, what each field holds and how the tables are tied together.</p>
+<ul>
+<li>Every change to the database is described in plain words, and what loses data is marked.</li>
+<li>Changes for SQLite are tried on a copy. If you have a SQLite file on this computer, the copy has its data. The way back is tried too. Changes for Postgres and MySQL are read from the files but not run, and Revlock does not connect to those databases.</li>
+<li>Work that removes data, fails on the copy or edits an old migration does not go in without you, whatever else you switched on.</li>
+<li><b>Update this database</b> works on a SQLite file on this computer: copy first, try, keep the state from before, then change it. <b>Put it back</b> returns to a kept copy. Both ask for Touch ID, your password or a passkey. The newest five copies are kept on this computer. If a program is writing to the file, stop it first.</li>
+</ul>
+
+<h2 id="night">Night watch</h2>
+<p>Under <b>Routines</b>, off at first. When a check fails or your users run into an error, an AI tool repairs it, as long as the computer is on. A repair goes into the main code by itself only when all of this is true:</p>
+<ul>
+<li>It changes at most 4 files and 60 lines, tests not counted.</li>
+<li>It brings a test that fails with the old code and passes with the new one. Revlock runs both. When the old code fails its check already, there is nothing to compare, so the check and the second AI decide.</li>
+<li>A second AI looked at it and found nothing.</li>
+<li>It does not touch the database, logins, payments, passwords, packages or settings, and takes nothing out of a test.</li>
+</ul>
+<p>Everything else waits, with the reason. From seven in the morning <b>Now</b> shows what went in and what waits. The night watch never ships and never pushes. What counts as risky is found by names and words, so it can miss something: read the morning report, and take out under Effects what you do not want.</p>
+
+<h2 id="tidy">Tidying up</h2>
+<p>Under <b>Routines</b>, off at first. Once a week, or when you press <b>Look now</b>, Revlock looks for functions that do nearly the same, functions nothing mentions, very long files, work nobody touched for two weeks, old branches and tasks older than three months. It asks no AI for this. For each finding you let an agent work on it, or leave it, and then it does not come up again. The agent's work waits for you. It covers Go, JavaScript, TypeScript, Python and languages with similar syntax. A function that is only called in a way the text does not show can look unused, so the agent checks first.</p>
+
+<h2 id="checkup">Check-up</h2>
+<p>Under <b>Routines</b>. An AI tool reads the whole project and looks for what is broken, contradicts itself, is slow or is no longer needed. It repairs what it is sure about, and that work waits for you like any other. What it is not sure about is listed, and you make a task of it or leave it. Then it does not come up again.</p>
+<p>The project is cut into parts of about 22,000 tokens, so a small model reads each one to the end too. What matters most comes first, up to the limit you set. Copies, unused code and places where a key can get out are found first without any AI and given to the one who reads. Parts that did not change since the same model read them are left out. When a newer model works on your computer, the check-up says so.</p>
+
+<h2 id="results">Results</h2>
+<p>How many tokens your AI tools did not have to read, what was stopped, and what the project taught Revlock. It is counted when it happens, on your computer, and stays there.</p>
+<ul>
+<li><b>Tokens.</b> When an AI tool gets a part instead of the whole, both are measured and the difference is added. For a task, the whole is the files it was shown parts of. On 14 public projects that was 92% less for 518 tasks, between 72% and 97% depending on the project. What an AI tool does without asking Revlock is not in it.</li>
+<li><b>Memory.</b> Revlock learns from the history of your project which files a task will touch. It is tested on your own later changes, which it had not seen, next to a plain search for the words. On 14 public projects one of its first five files was right in 86 of 100 changes, the plain search was in 70.</li>
+<li><b>Stopped.</b> Passwords, forbidden connections, dangerous packages, holes in new work, changes that failed and actions you said no to.</li>
+</ul>
+
+<h3 id="brake">When an agent goes in circles</h3>
+<p>An agent that takes the same step six times while nothing in its folder changes is stopped. What it did stays in its lane, and whoever goes on is told what happened. This holds for all work that Revlock starts.</p>
+<h3 id="memory">Memory</h3>
+<p>An agent says in a sentence what it wants to do, and <code>brain_context</code> gives it the functions that matter, what was decided about them, and the tests that reach them. Agents that Revlock starts get this with the task.</p>
+<p>An agent can ask for one function by its name instead of reading the whole file, which saves tokens. Before it hands its work in, it can ask what the change may break: places that call a function in the old way, files that usually change together, code that no test reaches. You see the same list next to the work, under What this may break.</p>
+<p>AI tools shorten long conversations and lose parts of them. Revlock keeps your rules, the goal, decisions, failed attempts and the state of the work in the project, and <code>revlock recall</code> prints them. Agents that Revlock starts get this at the start and after each shortening. Others can ask with <code>brain_recall</code>.</p>
+<p>For the Claude Code you start yourself, switch on <b>Memory for Claude Code</b> under <b>Add project</b>, or run <code>revlock connect --memory</code>. This adds two entries to <code>~/.claude/settings.json</code> and keeps the old file next to it. <code>revlock connect --memory --off</code> takes them out. What was only said and never written down can still be lost, so before a conversation is shortened Claude is told what to keep.</p>
+<p>When a file that a note is about is gone or was mostly rewritten, or a name in it is no longer in the code, the note says so. Revlock does not understand the meaning of a note, only whether its files and names still exist.</p>
+<h3 id="structure">Rules and structure</h3>
+<p>Under Brain, on the page <b>Rules</b>, you can say that certain files belong in one folder, that one folder must not use another, or that no new package comes in without you. Work that breaks one of these does not go in. A rule in your own words is told to every agent, but not checked.</p>
+<p><b>Nothing goes in that is there already</b>, under Safety and off at first, compares new functions with the ones in the project and stops a second version of the same one. For tasks of a goal this is always on. It covers Go, JavaScript, TypeScript, Python and other languages with similar syntax, looks at the code and not at its purpose, and so misses copies that are written very differently. If something is meant to be so, open the work under Team and press <b>Let it in anyway</b>.</p>
+<h3 id="going-on">What is going on</h3>
+<p>Overview says in one sentence what is being worked on, what stands still and what needs you. <code>revlock now</code> prints the same.</p>
+
+<h2 id="import">Bringing in your tools' memory</h2>
+<p>Run <code>revlock import</code> inside a project. Revlock looks at the memory Claude Code keeps for that folder, at the global instructions of Claude Code and Codex, and at the skills and agents you wrote for Claude Code. It shows every item with its source and changes nothing yet. <code>revlock import --yes</code> keeps them: notes go into Brain, with a kind of decision or fact, and instructions, skills and agents become documents that agents see by name.</p>
+<p>Nothing comes in twice, and an item that holds something that looks like a password or a key stays where it is, and Revlock says so. Conversations are never read: Revlock only reads what you have written down for the tools. The MCP servers of your tools are listed by name and program only, and their arguments and variables are never read. Connect the ones you want with <code>revlock connect</code>.</p>
+<h2 id="chats">Chats in the browser</h2>
+<p class="connect"><a class="btn k" href="https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=Revlock&amp;connectorUrl=https%3A%2F%2F__HOST__%2Fmcp" target="_blank" rel="noopener">Add to Claude</a><button class="btn" data-copy="https://__HOST__/mcp">Copy the address for ChatGPT or Grok</button></p>
+<p>Claude opens with everything filled in: press <b>Add</b>, then <b>Connect</b>. Revlock has to be installed first. This command does it and opens the app, connected to your computer:</p>
+<pre>curl -fsSL https://__HOST__/install.sh | sh</pre>
+<p>ChatGPT, Claude and Grok on the web cannot start a program on your computer. They connect to <code>https://__HOST__/mcp</code> instead. Claude Code, Codex, Cursor and other tools on your computer do not need this: press <b>Connect</b> next to them in Revlock.</p>
+<ol><li>The same buttons are in Revlock under <b>Add project</b>, <b>Let an AI tool bring it in</b>. For ChatGPT and Grok, paste the address in their connector settings.</li>
+<li>A Revlock page opens. In a browser already connected to your computer you just press <b>Connect</b>. Sign-in is OAuth and needs no account.</li>
+<li>In any other browser, press <b>Show a code</b> in the same place in Revlock and type it there.</li></ol>
+<p>Whether a chat may add its own connector, and write with it, depends on the plan you have there. If it may not, download the project as a ZIP and drop it into Revlock.</p>
+<p>A chat can make new projects and note issues. It can read and change an existing project only if you tick it under <b>Projects these chats may read and change</b>. Its changes go to a lane of their own, are checked, and wait for you even when finished work is added by itself. A chat cannot ship, sync, change <code>revlock.toml</code> or see files that are not in git.</p>
+<p>While your computer is off, sent files wait for up to 14 days, encrypted with a key that only your computer has. Reading does not work then. <b>Remove</b> ends one chat's access, <b>Turn off</b> ends all of it.</p>
+<h2 id="lanes">Several agents at once</h2>
+<p>Every piece of work gets a lane: its own folder and branch, started from the last commit that passed its check. Agents open one with <code>work_start</code>. You can do the same:</p>
+<pre>revlock work "Show the item count" --issue STO-32
+revlock work                 <span class="d"># who does what, and where it overlaps</span>
+revlock work done            <span class="d"># check the result</span>
+revlock work land 3          <span class="d"># add it to the main branch</span></pre>
+<ul>
+<li>When two lanes change the same lines, both are told while they work, before either commits. Agents can agree who goes first with <code>work_say</code>.</li>
+<li>When one lane changes or removes a function that another one uses, the other is told what it was, what it is now and in which lines it is used. This covers Go, JavaScript, TypeScript, Python and Rust. It compares names, parameters and results, not behaviour.</li>
+<li>A finished lane is merged with the newest main branch in a separate folder, and that result is checked. Two changes that pass alone but break together do not get in.</li>
+<li>The main branch then moves to exactly the commit that was checked. The other finished lanes are checked again.</li>
+<li>Nothing is added without a person, unless you turn on <code>revlock work auto on</code>. The setting stays on your computer, where a change to <code>revlock.toml</code> cannot reach it.</li>
+</ul>
+<p>A new folder has no installed packages and no local secrets. Say what it needs:</p>
+<pre>[work]
+setup = "npm ci"
+copy = [".env"]</pre>
+
+<h2 id="brain">Brain</h2>
+<p>The Brain shows the product as a tree. In the middle is the core: the one thing the product is for, such as sending documents. Around it are the features that serve it, closer when they matter more: key, supporting, side.</p>
+<p>You or your agent name the features and say how important they are. Open Brain and copy the instructions for your agent to have the whole tree set up. What a person decides, an agent cannot change. When an agent finishes work with files that belong to no feature, it is asked where they fit.</p>
+<p>Revlock also measures how much really rests on each feature, from the links between files. It says so when a side feature carries a key one, when something important has few tests, or when most recent work goes into side features.</p>
+<pre>revlock brain tree
+revlock brain "coupon"                 <span class="d"># files, notes, issues, history</span>
+revlock brain file src/pricing/total.ts
+revlock brain note "Do not cache the cart in localStorage" --kind tried</pre>
+<p>Notes keep decisions and failed attempts. Agents see them before they change the files in question. Links are exact for Go and for imports in JavaScript, TypeScript and Python. In Swift, Java, Kotlin, C# and similar languages they are found by type names, so some can be missing. Everything is computed on your computer, without a language model.</p>
+
+<h3 id="questions">Ask the project</h3>
+<p>Under <b>Brain</b>, on the page <b>Ask</b>, or with <code>revlock ask "When is delivery free?"</code>, one of your AI tools reads the project and answers. It cannot change anything and may use up to $1 of your tool's use. Every answer names files and lines. Revlock looks each one up itself: an answer whose lines are not there is sent back. Later it shows which lines changed since, so you see when an answer may no longer be true. If a comment, a README or a document says something the code does not do, the answer names it. The meaning of the answer is the work of an AI and can still be wrong.</p>
+<h3 id="documents">Documents</h3>
+<p>On the page <b>Documents</b> you add what the code cannot say, as text or from a file: what customers want, how prices work. Agents see the names before they start and read what they need. The text is synced with the project, encrypted like everything else.</p>
+<p>PDF, Word, PowerPoint, Excel, CSV and web pages are read on your computer, and on a Mac the words in pictures too. Only the text is kept. <code>revlock doc add FOLDER</code> brings in a whole folder of notes, such as an Obsidian vault. <b>New table</b> makes a table you can sort, filter and fill in, <b>New sheet</b> a free space with cards and arrows. Both are kept in open formats, Markdown and JSON Canvas. <b>Show how it hangs together</b> draws all notes and what they name.</p>
+<p><code>revlock site FOLDER</code> writes the documents as a small website, without scripts. Any free host can serve it. Nothing is public until you put it there. <code>revlock site --publish</code>, or <b>Publish the website</b> under Documents, sends it to the <code>gh-pages</code> branch of your server, which GitHub Pages serves. It asks first, touches none of your branches, and leaves a <code>gh-pages</code> branch alone that Revlock did not make.</p>
+
+<h2 id="work">Issues and changes</h2>
+<p>When you read a change, tick each file you have read. The tick falls off when the file changes again. <b>Side by side</b> shows the old and the new version next to each other. <code>.</code> goes to the next change, <code>]</code> to the next file, <code>v</code> ticks it. Your comments go back to the agent with one press.</p>
+<pre>revlock issue create "Cart badge shows lines, not items"
+revlock issue start STO-32        <span class="d"># creates and switches to a branch</span>
+revlock pr create "Count items" --issue STO-32
+revlock pr merge 14</pre>
+<p>Issues and changes live inside git as refs under <code>refs/revlock</code>. They work offline and merge without conflicts when two people edit at once.</p>
+
+<h2 id="team">Working as a team</h2>
+<pre>revlock sync                 <span class="d"># exchange branches, issues, releases</span>
+revlock invite               <span class="d"># prints a secret for one teammate</span>
+revlock invite --look        <span class="d"># for somebody who may only read</span>
+revlock join rlk1_…          <span class="d"># on their computer</span>
+revlock team revoke ed25519:…
+revlock team cut-off         <span class="d"># new access key, everybody else is out</span></pre>
+<p>An invite contains the encryption key and access to the project. Send it through a private channel. With <code>--look</code> the server refuses every change that person sends. Revoking a machine stops its signatures from being accepted. <code>cut-off</code> ends the access of everybody but you; send new invites to those who stay. What somebody already copied stays with them.</p>
+<p>If two people moved the same branch, <code>sync</code> leaves yours alone and fetches theirs as <code>revlock/&lt;branch&gt;</code> for you to merge.</p>
+
+<p>The Team screen shows what everybody and their agents do now, what comes next and who waits for a review. Drag an issue onto a person or a stage to move it.</p>
+<p>On <b>Plan</b> you work in cycles of one to four weeks: drag issues into this cycle or the next. An issue can have a due date and a size. <b>Numbers</b> counts what was finished in each cycle and how long it took.</p>
+<p>Under Safety, <b>People and their rights</b> says who may change rights and end access. <b>Slack and Discord</b> sends your messages to a channel of the team: titles, never code.</p>
+<pre>revlock team live on         <span class="d"># share it as you work</span></pre>
+<p>Live sharing exchanges titles, states, file names, notes, issues, questions and the first lines of changed functions in the background, encrypted like the rest. The rest of the code moves only when you run <code>sync</code>. Everyone on the project needs the version of Revlock that has lanes; older ones refuse to sync.</p>
+
+<h2 id="bucket">Your own bucket</h2>
+<p>Set a remote and give Revlock access through the environment. The first <code>sync</code> creates the encryption key.</p>
+<pre>[project]
+remote = "r2://my-bucket/storefront"
+
+export REVLOCK_R2_ACCOUNT_ID=…
+export REVLOCK_S3_ACCESS_KEY_ID=…
+export REVLOCK_S3_SECRET_ACCESS_KEY=…</pre>
+<p>For other S3 services use <code>s3://bucket/path</code> with <code>REVLOCK_S3_ENDPOINT</code> and, if needed, <code>REVLOCK_S3_REGION</code>. The service must support conditional writes (<code>If-Match</code>), which keep two people from overwriting each other. Crash reporting needs the hosted service.</p>
+
+<h2 id="github">GitHub</h2>
+<p>You can keep GitHub and use Revlock for the checks. <code>revlock init --mirror</code> adds this section, and <code>revlock mirror</code> pushes the branch and posts the result as a commit status:</p>
+<pre>[mirror.github]
+enabled = true
+remote = "origin"
+push_on_sync = true
+post_commit_status = true
+require_attestation = true</pre>
+<p>It uses <code>GITHUB_TOKEN</code>, or the login of the <code>gh</code> program.</p>
+
+<h2 id="ui">The app</h2>
+<p>The app is at <a href="/app/">__HOST__/app</a>. It has no data of its own: it shows and changes what Revlock has on your computer. <code>revlock ui</code> opens it joined to that computer, and only programs on the computer or a browser that is already connected can let another one in.</p>
+<ul>
+<li>To add your phone or another laptop, click the computer's name at the bottom left, or <b>Your computer</b> under <b>Add project</b>, and choose <b>Connect a browser</b>. The link works once, for 10 minutes. Whoever opens it first gets in, so send it only to yourself.</li>
+<li>The same page lists the connected browsers. <b>Disconnect</b> shuts one out at once. A browser that is not used for 30 days is disconnected on its own.</li>
+<li>The computer has to be on, with Revlock running. To have it start on its own after a restart, tick <b>Start Revlock when I log in</b> under <b>Add project</b>, <b>Your computer and connected browsers</b>. Otherwise run <code>revlock ui</code> again.</li>
+<li><code>revlock ui --local</code> opens the same app from your own computer, without this site.</li>
+</ul>
+<p>Overview starts with one sentence: whether anything needs you, across all your projects. Below it are the things that do, each with one button, and the work in progress as it moves towards the main branch. Drag the line between a list and its details to resize them. Keys: <code>1</code> to <code>9</code> switch screens, <code>J</code> and <code>K</code> move, <code>/</code> filters, <code>C</code> writes an issue, <code>Shift+R</code> runs the check, <code>Shift+S</code> ships, <code>Shift+A</code> and <code>Shift+X</code> answer an agent, <code>Cmd+K</code> finds anything.</p>
+
+<h2 id="privacy">Data and privacy</h2>
+<p>The program sends no usage data. It contacts the hosted service only for the app on this site, a team copy, chats and crash reports, and only after you start using them.</p>
+<h3 id="app-security">How the app is protected</h3>
+<ul>
+<li>Your computer and each browser share a secret of their own. It arrives in the part of a link that browsers do not send to servers, and is replaced as soon as the link is used.</li>
+<li>Every message is encrypted and checked with AES-256-GCM, with new keys for each connection. A message that was changed, repeated, reordered or left out ends the connection. The service passes messages on and stores none of them.</li>
+<li>The browser keeps its key in a form that can be used but not read out, and the page is not allowed to contact any address other than this site.</li>
+</ul>
+<p>What this does not cover: somebody who uses your unlocked computer or a connected browser sees what you see. The page itself is loaded from this site, so you trust it the way you trust the program you installed. If you do not want that, use <code>revlock ui --local</code>. The service sees your IP address, when you are connected and how much is sent.</p>
+<p>What the hosted service stores, for how long and how to erase it is on <a href="/privacy">the privacy page</a>.</p>
+
+<h2 id="source">Source code</h2>
+<p>Revlock is open source under the <a href="https://github.com/iwanskyy/revlock/blob/main/LICENSE">AGPL-3.0</a> license. The code of the program, the hosted service and this site is <a href="https://github.com/iwanskyy/revlock">on GitHub</a>, with how to build it and how to send a change. Report a security hole <a href="/security">here</a>, not in a public issue.</p>
+
+<h2 id="remove">Uninstalling</h2>
+<pre>revlock daemon stop
+rm ~/.local/bin/revlock
+rm -rf ~/.revlock            <span class="d"># also deletes your encryption keys</span></pre>
+<p>Before that, <b>Your computer, Erase what revlock.app knows</b> removes the numbers of this computer, its browsers and its chats from the service. <code>revlock cloud delete</code> removes a team copy.</p>
+<p>Without the keys, nobody can read the remote copies. Your repositories stay ordinary git repositories.</p>
+</main>
+</div>
+__FOOTER__
+</body>
+</html>

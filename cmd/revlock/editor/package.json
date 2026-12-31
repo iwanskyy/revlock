@@ -1,0 +1,28 @@
+{
+  "name": "revlock",
+  "displayName": "Revlock",
+  "description": "Shows the holes that Revlock finds, right in the line. Everything is read on this computer.",
+  "version": "0.14.0",
+  "publisher": "revlock",
+  "license": "Apache-2.0",
+  "homepage": "https://revlock.app",
+  "engines": { "vscode": "^1.75.0" },
+  "categories": ["Linters", "Other"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./extension.js",
+  "capabilities": { "untrustedWorkspaces": { "supported": false }, "virtualWorkspaces": false },
+  "contributes": {
+    "commands": [
+      { "command": "revlock.look", "title": "Revlock: Look for holes now" },
+      { "command": "revlock.open", "title": "Revlock: Open the app" }
+    ],
+    "configuration": {
+      "title": "Revlock",
+      "properties": {
+        "revlock.path": { "type": "string", "scope": "machine", "default": "", "description": "Where the revlock program is, when it is not found by itself." },
+        "revlock.notes": { "type": "boolean", "default": false, "description": "Also show the smaller things." },
+        "revlock.onSave": { "type": "boolean", "default": true, "description": "Look again each time a file is saved." }
+      }
+    }
+  }
+}

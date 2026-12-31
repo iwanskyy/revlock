@@ -1,0 +1,44 @@
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  go:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.27.5" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      # The sandbox tests need bubblewrap, and Ubuntu 24.04 keeps ordinary users from making the namespaces it uses.
+      - run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends bubblewrap netcat-openbsd && sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: go vet ./...
+      - run: go build ./...
+      - run: go test ./...
+  cloud:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults: { run: { working-directory: cloud } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: npm install --no-save --package-lock=false typescript@5 wrangler@4
+      - run: npm run check
+      - run: npm test
+  secrets:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0, persist-credentials: false }
+      - run: |
+          curl -fsSL https://github.com/gitleaks/gitleaks/releases/download/v8.28.0/gitleaks_8.28.0_linux_x64.tar.gz | tar xz -C /tmp gitleaks
+          /tmp/gitleaks git --redact --no-banner .

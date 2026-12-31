@@ -1,0 +1,1 @@
+{"name":"Revlock","short_name":"Revlock","id":"/app/","start_url":"/app/","scope":"/app/","display":"standalone","background_color":"#08090a","theme_color":"#08090a","icons":[{"src":"/apple-touch-icon.png","sizes":"180x180","type":"image/png"},{"src":"/icon.svg","sizes":"any","type":"image/svg+xml"}]}

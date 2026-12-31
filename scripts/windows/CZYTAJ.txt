@@ -1,0 +1,14 @@
+Revlock - wersja do testow na Windows
+
+1. Rozpakuj caly folder, np. na Pulpit.
+2. Kliknij Revlock.cmd.
+
+Jesli nie masz WSL, plik zaproponuje instalacje (Windows zapyta o zgode, potem restart).
+Po restarcie kliknij Revlock.cmd jeszcze raz. Otworzy sie przegladarka.
+
+Agenci AI musza byc zainstalowani i zalogowani w Linuksie (WSL), nie w Windows.
+Okno z napisami musi zostac otwarte, dopoki korzystasz z Revlocka.
+
+Windows moze pokazac "System Windows ochronil ten komputer": plik nie jest podpisany dla Windows.
+Dane testowe: folder revlock-test (w Linuksie, a bez agentow - w katalogu uzytkownika Windows).
+Tej wersji nikt jeszcze nie uruchamial na Windows.

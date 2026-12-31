@@ -1,0 +1,6 @@
+# The keys in these tests are made up. They check how real ones are found and hidden.
+[extend]
+useDefault = true
+
+[[allowlists]]
+paths = ['''^internal/scan/laptop_test\.go$''', '''^internal/flaws/settings_test\.go$''']

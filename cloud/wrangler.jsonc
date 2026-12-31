@@ -1,0 +1,20 @@
+{
+  "name": "revlock",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  // Programs up to 0.1.1 and existing projects use the workers.dev address, so it has to stay on.
+  "workers_dev": true,
+  "routes": [{ "pattern": "revlock.app", "custom_domain": true }, { "pattern": "www.revlock.app", "custom_domain": true }],
+  "triggers": { "crons": ["17 3 * * *"] },
+  "observability": { "enabled": true },
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/", "/pl", "/docs", "/security", "/privacy", "/terms", "/pl/*", "/install.sh", "/api/*", "/dl/*", "/mcp", "/oauth/*", "/.well-known/oauth-*", "/app/*", "/demo", "/demo/*"], "html_handling": "auto-trailing-slash", "not_found_handling": "404-page" },
+  "durable_objects": { "bindings": [{ "name": "PROJECT", "class_name": "Project" }, { "name": "RELAY", "class_name": "Relay" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Project"] }, { "tag": "v2", "new_sqlite_classes": ["Relay"] }],
+  "d1_databases": [{ "binding": "DB", "database_name": "revlock", "database_id": "3aee440d-720e-4d16-ba0d-799c8eaa5ac6" }],
+  "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "revlock" }],
+  "ratelimits": [
+    { "name": "CREATE_LIMIT", "namespace_id": "41731", "simple": { "limit": 5, "period": 60 } },
+    { "name": "INGEST_LIMIT", "namespace_id": "41732", "simple": { "limit": 600, "period": 60 } },
+    { "name": "API_LIMIT", "namespace_id": "41733", "simple": { "limit": 1200, "period": 60 } }
+  ]
+}

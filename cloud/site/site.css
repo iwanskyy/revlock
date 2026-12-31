@@ -1,0 +1,74 @@
+/* The pages made of text: docs, security, privacy, terms and the one for a missing address.
+   build.py puts the design system of ../landing/page.css in front of this file. */
+:root{scroll-padding-top:100px}
+p{text-wrap:pretty}
+a{text-underline-offset:3px;text-decoration-thickness:1px;text-decoration-color:#ffffff59}
+header img,footer img{display:block}
+.docs{display:grid;grid-template-columns:210px minmax(0,1fr);gap:clamp(40px,7vw,104px);padding-top:clamp(48px,7vw,104px)}
+.docs:before{content:"";position:absolute;z-index:-1;pointer-events:none;top:0;left:0;right:0;height:520px;background:radial-gradient(52% 340px at 50% 0,#acdeea17,transparent)}
+.docs>nav{position:sticky;top:100px;align-self:start;display:grid;font-size:14px;max-height:calc(100vh - 124px);overflow:auto;scrollbar-width:none;border-left:1px solid var(--line)}
+.docs>nav a{padding:5px 0 5px 18px;margin-left:-1px;border-left:1px solid transparent;color:var(--t2);text-decoration:none;transition:color .2s,border-color .2s}
+.docs>nav a[aria-current]{color:var(--t1);border-color:var(--ice)}
+@media(hover:hover){.docs>nav a:hover{color:#fff}}
+.docs>nav a:focus-visible{outline-offset:-2px}
+main:focus{outline:0}
+.docs main{max-width:760px;min-width:0}
+.docs h1{font-size:clamp(44px,5.7vw,76px);margin-bottom:18px}
+.docs h2{font-size:clamp(26px,2.7vw,34px);line-height:1.2;letter-spacing:-.035em;margin:0 0 14px;padding-top:clamp(40px,5vw,64px);scroll-margin-top:-28px}
+.docs h3{margin:32px 0 6px;scroll-margin-top:100px}
+.docs p{margin:0 0 16px;color:var(--t2)}
+.docs .small{font-size:14px;color:var(--t3)}
+.docs p a,.docs li a,.docs td a,.docs dd a,.docs b{color:var(--t1)}
+.docs ul,.docs ol{padding:0;margin:14px 0 20px}
+.docs li{position:relative;padding-left:20px;margin-bottom:12px;color:var(--t2)}
+.docs ul li:before{content:"";position:absolute;left:0;top:.8em;width:8px;height:1px;background:var(--t3)}
+.docs ol{list-style:decimal;padding-left:20px}.docs ol li{padding-left:4px}
+.docs p code,.docs li code,.docs td code,.docs dd code,.docs h3 code{background:#ffffff12;color:var(--t1);border-radius:5px;padding:2px 6px;overflow-wrap:anywhere}
+.docs pre{padding:20px 22px;overflow-x:auto;tab-size:2;color:var(--t1);border:1px solid var(--line);border-radius:14px;background:linear-gradient(#0b0c0e,#050506)}
+.docs pre b{color:#fff}.d{color:var(--t3)}.g,.good{color:var(--ok)}.y{color:var(--ask)}.wrong{color:var(--no)}
+.code{position:relative;margin:18px 0 22px}
+.code:before{content:"";position:absolute;top:0;left:12%;right:12%;height:1px;background:linear-gradient(90deg,transparent,#ffffff70,transparent)}
+.code .copy{position:absolute;top:10px;right:10px;min-height:30px;padding:0 12px;border-radius:8px;background:#1b1c1f;color:var(--t2);font-size:13px;opacity:0;transition:opacity .15s,color .15s}
+.code:hover .copy,.code .copy:focus-visible{opacity:1}
+@media(hover:hover){.code .copy:hover{color:#fff}}
+@media(hover:none){.code .copy{opacity:1}.docs .code pre{padding-top:50px}}
+.docs .connect,.docs .row{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.scroll{overflow-x:auto;margin:18px 0 22px}
+.docs table{border-collapse:collapse;width:100%;font-size:15px}
+.docs th,.docs td{text-align:left;vertical-align:top;padding:14px 18px 14px 0;border-bottom:1px solid var(--line)}
+.docs td{color:var(--t2)}.docs thead th{color:var(--t3);font-size:14px}
+
+/* fields */
+.find,.report input,.report textarea{font:inherit;color:inherit;width:100%;padding:12px 15px;border:1px solid #6d7178;border-radius:12px;background:#08090a;transition:border-color .2s}
+.find::placeholder,.report ::placeholder{color:var(--t3)}
+.find{margin:10px 0 12px}
+.find:focus,.report input:focus,.report textarea:focus{border-color:var(--ice);outline:0;box-shadow:0 0 0 3px #acdeea2e}
+.report{display:grid;gap:18px;max-width:620px;margin:24px 0}.report label{display:grid;gap:8px}.report textarea{resize:vertical}
+
+/* what is kept, and for how long */
+.keep{border-top:1px solid var(--line);margin:20px 0}
+.kr{padding:20px 0;border-bottom:1px solid var(--line)}
+.docs .kr h3{margin:0 0 10px;font-size:16px}
+.kr dl{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px 28px;font-size:14px}
+.kr dt{color:var(--t3)}.kr dd{margin:0;color:var(--t2);overflow-wrap:anywhere}
+
+.up{position:fixed;right:24px;bottom:24px;z-index:5;padding:9px 15px;border:1px solid var(--line2);border-radius:10px;background:#0b0c0ef0;color:var(--t2);font-size:14px;text-decoration:none;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+.up.on{opacity:1;visibility:visible}
+@media(hover:hover){.up:hover{color:#fff}}
+.contents{display:none}
+.lost{min-height:62vh;display:grid;align-content:center;justify-items:start;gap:20px;padding-block:72px}
+.lost .row{display:flex;gap:10px;margin-top:8px}
+footer{margin-top:var(--gap)}
+
+@media(max-width:900px){
+  .docs{grid-template-columns:minmax(0,1fr);gap:24px}
+  .contents{display:inline-flex;justify-self:start}
+  .docs>nav{position:static;display:none;max-height:none}.docs>nav.open{display:grid}
+  .docs>nav a{padding-block:9px}
+  .find,.report input,.report textarea{font-size:16px}
+}
+@media(max-width:760px){.kr dl{grid-template-columns:1fr}.docs pre{padding:16px;font-size:12.5px}.up{right:16px;bottom:16px}}
+output.good:before{content:"✓ "}
+/* how far down a long page you are */
+@supports(animation-timeline:scroll()){.docs:after{content:"";position:fixed;left:0;right:0;top:68px;height:1px;z-index:11;background:var(--ice);transform-origin:0 0;animation:read linear;animation-timeline:scroll()}@keyframes read{from{transform:scaleX(0)}}}
+@media print{:root{color-scheme:light;--t1:#111;--t2:#333;--t3:#555;--line:#bbb;--ok:#111;--ask:#111}body{font-size:11pt}footer,.docs>nav,.contents,.copy,.up,.skip,.find,.report,.docs:before,.docs:after,.code:before{display:none!important}.docs{display:block;padding:0}.docs main{max-width:none}.docs pre{white-space:pre-wrap;break-inside:avoid;background:none}.docs pre b{color:#000}h1,h2{color:#000!important;-webkit-text-fill-color:#000}h2,h3{break-after:avoid}}

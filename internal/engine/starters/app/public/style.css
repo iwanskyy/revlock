@@ -1,0 +1,7 @@
+:root { color-scheme: light dark; font: 18px/1.6 system-ui, sans-serif; }
+body { margin: 0; }
+main { max-width: 38rem; margin: 0 auto; padding: 15vh 1.5rem; }
+h1 { font-size: clamp(2rem, 7vw, 3.5rem); line-height: 1.1; margin: 0 0 1rem; }
+form { display: flex; gap: .5rem; }
+input, button { font: inherit; padding: .5rem .8rem; }
+input { flex: 1; min-width: 0; }

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security at Revlock</title>
+<link rel="canonical" href="https://__HOST__/security">
+<meta name="description" content="What protects you in Revlock, what does not, and where to report a security hole.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/site.css">
+<script src="/security.js" defer></script>
+</head>
+<body>
+__HEADER__
+<div class="w docs">
+<nav aria-label="Contents"><a href="#report">Report a hole</a><a href="#how">What protects you</a><a href="#not">What does not</a><a href="#install">What you install</a></nav>
+<main>
+<h1>Security</h1>
+<h2 id="report">Report a hole</h2>
+<p>Found a way past something on this page? Write it here. You need no account, and the report is not public. Please give us 90 days to fix it before you publish. There is no paid reward. We name you in the release notes if you want that.</p>
+<p>Test only on your own computer and your own projects. Nobody will take legal steps over a good-faith report.</p>
+<form class="report"><label>What is wrong, and how to see it<textarea name="text" required minlength="20" maxlength="20000" rows="8"></textarea></label>
+<label>Where to answer (optional)<input name="reply_to" maxlength="254" autocomplete="email" placeholder="An email or a link"></label>
+<div><button class="btn k">Send the report</button></div><output role="status"></output></form>
+
+<h2 id="how">What protects you</h2>
+<ul>
+<li><b>Your yes needs you.</b> A release, a rollback or sending code away needs Touch ID or your password on the computer, and a passkey in a browser that has one. An agent that can press every button has neither. A Linux computer without a screen and without a passkey cannot ask, and says so.</li>
+<li><b>Checks run in a closed container.</b> It has no network of its own. A small gate lets it reach package registries and the addresses you allowed. It cannot reach your home network or the computer itself.</li>
+<li><b>A project cannot give itself more.</b> When <code>revlock.toml</code> asks for another address, for the open network or to run without a container, the check stops until a person allows it.</li>
+<li><b>Agents that Revlock starts work in a sandbox</b> on macOS and Linux. They can write in their own copy of the project, and cannot read your SSH keys, cloud logins or other projects.</li>
+<li><b>Passwords are caught before they leave.</b> Changes are searched for passwords and keys, on your computer. A sure match stops the signature and the push, and is hidden from AI tools.</li>
+<li><b>The one who checks cannot change.</b> A second AI works in a throwaway copy, and its verdict is signed for one exact commit. Proofs run in a container that sees only the project, and pictures are taken by a browser that can reach nothing but that page.</li>
+<li><b>Only you start a goal.</b> Its limit and the list of tasks you agreed to are kept in a sealed file. If an agent changes the plan afterwards, the goal stops. Agents cannot write rules, and the one that makes the plan can change nothing else.</li>
+<li><b>The log shows when it was touched.</b> Every step of an agent and every decision is chained to the one before with a key. <code>revlock log verify</code> finds a changed, added or removed line.</li>
+<li><b>Work that comes back has a limit you set.</b> Only you can switch a job on. Its text and its limits are kept in a sealed file, so an agent cannot raise them or start one of its own.</li>
+<li><b>Keys on macOS are locked with one in your keychain.</b> A small helper that never changes holds it, so macOS does not ask again after every update. The helper gives the key only to a program signed with the key that signs Revlock. Elsewhere they are in files that only your account can read.</li>
+</ul>
+
+<h2 id="not">What does not</h2>
+<ul>
+<li>An agent that you start yourself, outside Revlock, has your account's rights. It can run your deploy command by hand. Start it from Revlock to have it in the sandbox.</li>
+<li>Somebody with your unlocked computer and your password can do what you can.</li>
+<li>The container shares a kernel with its engine. For code from strangers, install gVisor and set <code>isolation = "gvisor"</code>.</li>
+<li>The search for passwords does not find every one. In our test on 336 public projects that it had not seen, it found 96 of 100, and about 21 of 100 things it pointed at were harmless. What it is sure about was real 96 times out of 100.</li>
+<li>On Windows there is no sandbox for agents, so Revlock does not start them there. On Linux it needs bubblewrap, and does not start them without it.</li>
+<li>Nobody outside has audited Revlock yet.</li>
+</ul>
+
+<h2 id="install">What you install</h2>
+<p>The installer checks the SHA-256 of what it downloads. The macOS program is signed with a Developer ID certificate, and the one you download in a browser was checked by Apple.</p>
+<p>The work of other people in it, with their licences: <a href="/licenses.txt">licenses.txt</a>, or <code>revlock licenses</code>.</p>
+</main>
+</div>
+__FOOTER__
+</body>
+</html>

@@ -1,0 +1,37 @@
+[project]
+name = "revlock"
+default_branch = "main"
+
+[runner]
+image = "golang:1-alpine"
+cache = ["/go/pkg/mod", "/root/.cache/go-build"]
+timeout = "10m"
+
+[[check]]
+name = "tools"
+run = "apk add --no-cache git"
+
+[[check]]
+name = "vet"
+run = "go vet ./..."
+
+[[check]]
+name = "test"
+run = "go test ./..."
+
+[[check]]
+name = "build"
+run = "go build ./..."
+
+# Files built by a check can be kept for deploys and rollbacks:
+# artifacts = ["dist/app"]
+
+# [deploy.prod]
+# command = "npx wrangler deploy"
+# healthcheck = "https://example.com/health"
+# healthcheck_timeout = "30s"
+
+[mcp]
+# Agents always need your approval to push, ship or roll back. Add more tools here if you like.
+require_approval = []
+ignore_diff_paths = ["*.lock", "package-lock.json", "pnpm-lock.yaml", "go.sum", "dist/*"]

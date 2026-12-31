@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revlock next to Wiz, Snyk, Aikido, XBOW, Chainguard, Semgrep, Socket and Endor Labs</title>
+<link rel="canonical" href="https://__HOST__/compare">
+<meta name="description" content="What Revlock does of what the big security companies do, what it does not do, and how both were measured.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+__HEADER__
+<div class="w docs">
+<nav aria-label="Contents"><a href="#same">The same test</a><a href="#other">Other numbers</a><a href="#has">What it does</a><a href="#hasnot">What it does not do</a><a href="#measured">How we measured</a></nav>
+<main>
+<h1>Next to the big ones</h1>
+<p>Wiz, Snyk, Aikido, XBOW, Chainguard, Semgrep, Socket and Endor Labs protect large companies. Revlock does part of what they do, for free, on your own computer. This page says which part, and where they are ahead.</p>
+
+<h2 id="same">The same test</h2>
+<p>Here both tools read the same files on the same computer, and the same program counted the answers. Found means a real hole that was pointed out. Wrong means harmless code that was called a hole.</p>
+<div class="scroll"><table><thead><tr><th>Test</th><th>Revlock</th><th>The other tool</th></tr></thead><tbody>
+<tr><th scope="row">Holes in Java<br>OWASP Benchmark 1.2, 2,740 cases</th><td>100% found<br>0% wrong</td><td>Semgrep, free edition<br>88% found, 44% wrong</td></tr>
+<tr><th scope="row">Holes in Python<br>OWASP Benchmark 0.1, 1,230 cases</th><td>100% found<br>0% wrong</td><td>Semgrep, free edition<br>46% found, 33% wrong</td></tr>
+<tr><th scope="row">Passwords and keys<br>CredData, 336 projects</th><td>96% found<br>79% of the finds were real</td><td>Betterleaks: 70% found, 80% real<br>Gitleaks: 54% found, 86% real</td></tr>
+</tbody></table></div>
+<p>Read this with care. We wrote our rules while looking at one half of the OWASP cases. The other half gave the same result, but its cases are built alike. Your code will be harder, and nobody finds everything there. Semgrep also sells a stronger edition, which we have not tested.</p>
+
+<h3 id="vulnbench">Snyk's own test</h3>
+<p>Snyk placed 108 holes in 20 open-source apps, let several tools look for them, and <a href="https://vulnbench.com/">published the results and the answers</a>. We ran Revlock on the same apps. The numbers of the others are Snyk's.</p>
+<div class="scroll"><table><thead><tr><th>Tool</th><th>Found, average of the apps</th><th>Holes</th></tr></thead><tbody>
+<tr><th scope="row">Snyk Code</th><td>82.4%</td><td>89 of 108</td></tr>
+<tr><th scope="row">Revlock, now</th><td>81.6%</td><td>92 of 108</td></tr>
+<tr><th scope="row">Claude Code security review, Opus 5</th><td>79.3%</td><td>85 of 108</td></tr>
+<tr><th scope="row">Revlock, the first time</th><td>54.0%</td><td>64 of 108</td></tr>
+<tr><th scope="row">Codex Security, best run</th><td>41.2%</td><td></td></tr>
+</tbody></table></div>
+<p>The first time counts most, because Revlock had never seen these apps. Then we learned from the mistakes in 11 of them. In the 9 others we never read the answers, only the total. There it went from 35 to 40 of 48. Revlock needs 0.2 seconds for all 20 apps on a laptop. Snyk gives 8 minutes for its own run, on another computer. Of all remarks, at least 43% were holes from the list with Revlock and at least 21% with Snyk Code. The rest can be real too, because the list does not claim to be complete.</p>
+
+<h2 id="other">Other numbers</h2>
+<p>We have not run the paid products of these eight companies. So we do not say that Revlock is better than them. These numbers were measured in another way:</p>
+<ul>
+<li><b>XBOW</b> solves <a href="https://xbow.com/blog/xbow-vs-humans">85% of its own 104 challenges</a> by attacking the running app. Revlock only read the code of the same challenges and pointed at the right kind of hole in 67 of the 89 places where reading can show one. That is easier than breaking in. Semgrep, free edition, pointed at 38 of the 89.</li>
+<li><b>Aikido and XBOW</b> were compared by Doyensec on two apps, <a href="https://www.aikido.dev/reports/aikido-vs-xbow">49 confirmed holes against 31</a>. Aikido paid for the report. Revlock was not part of it.</li>
+<li><b>Endor Labs</b> <a href="https://www.endorlabs.com/learn/ai-sast-benchmark-2x-more-real-vulnerabilities">found 44% of the holes</a> in its own test of eight projects. The answers are not public, so nobody else can repeat it.</li>
+<li><b>Wiz, Chainguard and Socket</b>: we found no result on a public test that we could repeat.</li>
+</ul>
+
+<h2 id="has">What it does</h2>
+<div class="scroll"><table><thead><tr><th>What</th><th>Known for it</th><th>Revlock</th></tr></thead><tbody>
+<tr><th scope="row">Holes in your own code</th><td>Semgrep, Snyk, Aikido</td><td>Java, C#, JavaScript, TypeScript, Python, PHP and Go: follows a value from where it comes in to where it does harm, also through other files. Ruby, Kotlin, Scala, Rust, Swift and C are read more lightly, file by file</td></tr>
+<tr><th scope="row">Known holes in packages</th><td>Snyk, Endor Labs</td><td>From osv.dev, with the version that closes it. Says whether your code uses the package, and where it calls the function with the hole when the list names one. For npm it also follows the calls through other packages. Before an update it says which parts you use are gone in the new version</td></tr>
+<tr><th scope="row">Malicious packages</th><td>Socket</td><td>Reported ones, names that imitate a known one, and versions younger than three days. Reads the code of new packages from npm, PyPI and crates.io before they are installed, and says what a new version can newly do. 269 well-known packages gave no false alarm. Not yet measured on real harmful ones</td></tr>
+<tr><th scope="row">Settings of servers and cloud</th><td>Wiz, Aikido</td><td>Docker, Kubernetes, GitHub Actions, Terraform, Supabase, Firebase and nginx, from the files in your project. It can also ask your Amazon, Google or Microsoft account, with their own tool and without changing anything, and look at a server over SSH</td></tr>
+<tr><th scope="row">Passwords and keys</th><td>Aikido, Wiz</td><td>In files and in the whole history. Stopped before they leave, and hidden from AI tools</td></tr>
+<tr><th scope="row">Your own rules</th><td>Semgrep</td><td>Written the way the code looks, with a preview of the places. Any language</td></tr>
+<tr><th scope="row">Your live page</th><td>Aikido</td><td>About thirty questions a stranger could ask: open files, keys in scripts, encryption, cookies. No attack</td></tr>
+<tr><th scope="row">Finished container images</th><td>Wiz, Aikido, Snyk</td><td>Opens an image on your computer without starting it: Alpine, Debian and Ubuntu packages, npm, Python, Go, Java, Ruby and PHP packages, and keys that were deleted in a later step but are still inside. Red Hat packages too. Compares your base image with smaller ones by the known holes of today, and checks who signed them with Sigstore</td></tr>
+<tr><th scope="row">Attack by an AI</th><td>XBOW, Aikido</td><td>Your own AI tool reads the code like an attacker and proves each hole with a test in a closed container. It does not attack a running app</td></tr>
+<tr><th scope="row">Repair</th><td>Aikido, Snyk</td><td>Your own AI tool closes the hole, the checks run, and you say yes</td></tr>
+<tr><th scope="row">Remarks in pull requests</th><td>Snyk, Semgrep, Socket</td><td>Reads what a GitHub pull request adds on your computer, and writes the remarks next to the lines when you say so</td></tr>
+<tr><th scope="row">How small holes add up</th><td>Wiz, XBOW</td><td>Joins what was found in code, packages, images and settings into ways in, and names the repair that closes the most of them</td></tr>
+<tr><th scope="row">List of all parts and licences</th><td>Snyk, Endor Labs</td><td>One file in the CycloneDX format</td></tr>
+</tbody></table></div>
+<p>They work with your code on their servers or in your company's systems. With Revlock it stays on your computer. To look up packages, only their names and versions are sent.</p>
+
+<h2 id="hasnot">What it does not do</h2>
+<ul>
+<li>It looks into your cloud account and servers only when you press the button, with fewer questions than Wiz, which watches them all the time. We tested this part with recorded answers so far, not on many real accounts.</li>
+<li>It does not make hardened images without known holes. Chainguard does.</li>
+<li>The shield for running apps works for Node, Python and Ruby only, and nobody has attacked it from outside for us yet. The look at a laptop shows what is open. The guard that checks installs (<code>revlock guard on</code>) stops only packages that are on a public list, and we have not tried it against real malware. Aikido does both for more languages and all the time.</li>
+<li>It does not test phone apps or networks. Its report sets what was found against OWASP, SOC 2 and ISO 27001, but it is not a certificate.</li>
+<li>Nobody outside has audited it yet.</li>
+</ul>
+
+<h2 id="measured">How we measured</h2>
+<p>All of it in December 2026, by ourselves. For Semgrep we took version 1.190.0 with its rule sets default, security-audit and owasp-top-ten. A find counted for it when the kind of hole was the same or closely related. The numbers are the average over all kinds of holes in the test, the way OWASP counts them. Every remark of both tools counted, also the careful ones. Snyk's rules for counting we wrote again in our own program. For passwords, each project was judged by a search that had learned only from the others.</p>
+<p>Is something here wrong or no longer true? <a href="/security#report">Tell us</a>, and we correct it.</p>
+</main></div>
+__FOOTER__
+</body>
+</html>
