@@ -1,64 +1,153 @@
-# Revlock
+<p align="center">
+  <a href="https://revlock.app"><img src="cloud/site/card.jpg" alt="Revlock. You name the goal. Revlock watches over the rest." width="100%"></a>
+</p>
 
-Local checks, signed releases, crash-triggered rollbacks and an approval gate for AI agents. One Go program that runs on your computer. `cloud/` holds a server you can run yourself, if you want one.
+<p align="center">
+  <b>Run many AI coding agents at once, and let in only what is proven to work.</b><br>
+  One free, open source program. It runs on your own computer, without an account.
+</p>
 
-Free and open source. Live: https://revlock.app (docs at `/docs`)
+<p align="center">
+  <a href="https://github.com/iwanskyy/revlock/actions/workflows/test.yml"><img src="https://github.com/iwanskyy/revlock/actions/workflows/test.yml/badge.svg?branch=main" alt="Tests"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-ACDEEA" alt="License: AGPL-3.0"></a>
+  <img src="https://img.shields.io/badge/runs%20on-macOS%20%7C%20Linux%20%7C%20Windows%20(test)-172431" alt="Runs on macOS and Linux, Windows as a first test">
+</p>
+
+<p align="center">
+  <a href="#start">Start</a> ·
+  <a href="#what-it-does">What it does</a> ·
+  <a href="#your-code-stays-with-you">Privacy</a> ·
+  <a href="#what-it-does-not-do">Limits</a> ·
+  <a href="https://revlock.app/docs">Docs</a> ·
+  <a href="https://revlock.app/pl">Polski</a>
+</p>
+
+![The overview: what waits for you, what is being worked on and what happened](assets/readme/overview.webp)
+
+## Why
+
+AI tools write code faster than you can check it. They step on each other's work, say "done" when it is not, forget what was decided yesterday, and leave holes that nobody notices.
+
+Revlock stands between them and your project. It splits the work, tests every result in a clean container, has a second AI look for mistakes, and asks you before anything goes live.
+
+It works with Claude Code, Codex, Cursor, Gemini CLI, Grok Build, VS Code and OpenCode.
+
+## How it works
+
+```mermaid
+flowchart LR
+  A(You write<br>one sentence) --> B(A plan with<br>small tasks)
+  B --> C{Your yes}
+  C --> D(Agents work<br>side by side)
+  D --> E(Tests in a<br>clean container)
+  E --> F(A second AI<br>looks for mistakes)
+  F --> G{Your yes}
+  G --> H(It is in)
+  E -- failed --> D
+  F -- found something --> D
+```
+
+## Start
 
 ```sh
 curl -fsSL https://revlock.app/install.sh | sh
 ```
 
-## Layout
-
-| Path | What |
-|---|---|
-| `cmd/revlock` | Command line, `init`, talking to the background process |
-| `internal/engine` | Checks, signatures, issues and changes in git refs, sync, releases, crashes. `lanes.go`: parallel work and the merge queue. `brain.go`, `parse.go`: links between files, notes. `tree.go`: features and their importance. `import.go`, `github.go`, `discover.go`: bringing projects in. `chat.go`: what browser chats may do |
-| `internal/engine/relay.go`, `review.go`, `contract.go`, `scores.go` | Handing work over, questions to a person, the second look with its proofs, changed function signatures, results of each tool |
-| `internal/engine/goal.go`, `memory.go`, `structure.go`, `internal/daemon/foreman.go` | Goals and their tasks, what a tool gets back after its conversation was shortened, rules and repeated code, and the loop that gives out tasks and keeps the limit |
-| `internal/agents` | Adds Revlock to the settings of AI tools |
-| `internal/runner` | Containers |
-| `internal/remote` | Encryption, hosted store, R2 and S3 |
-| `internal/daemon` | Background process, approval gate, UI (`ui/`: `app.js` lists and details, `add.js` adding projects and AI tools, `choose.js` the list of folders to tick, `screens.js` Overview, Brain, Team, `visual.js` drawings), crash stream. `add.go` import, `link.go` the line to browser chats and the app on the web, `web.go` its encrypted sessions |
-| `internal/mcp` | MCP server and its 43 tools |
-| `cloud/src` | Worker: encrypted store, Sentry-compatible ingest, crash guard. `chat.ts`: OAuth and the MCP server for browser chats, and the relay between the app and a computer |
-| `cloud/site` | Website source. `build.py` writes it to `cloud/public`. `app/` is the app as a server of your own shows it, made from `internal/daemon/ui`; `SITE=1` leaves it out. `DEMO=1` adds a copy with sample data for work on the interface, it is never released |
-
-## Work on it
+The script checks the download against its checksum, puts one program into `~/.local/bin` and opens the app. Then, in the folder of your project:
 
 ```sh
-go test ./...
+revlock add .        # bring the project in
+revlock connect      # see which AI tools are here, then: revlock connect claude codex
+revlock ui           # open the app
+```
+
+You need git, and Docker, Colima or Podman for the tests in containers. Goals and repairs also need an AI tool such as Claude Code or Codex, on your own account with it.
+
+<details>
+<summary>Windows, or building it yourself</summary>
+
+Windows is a first test version. It needs Git for Windows, and agents need WSL. In PowerShell:
+
+```powershell
+irm https://revlock.app/install.ps1 | iex
+```
+
+From the source, with Go 1.27 or newer:
+
+```sh
+git clone https://github.com/iwanskyy/revlock.git
+cd revlock
 go build -o bin/revlock ./cmd/revlock
-cd cloud && wrangler d1 execute revlock --local --file schema.sql && wrangler dev --port 8787 --var LOCAL:1
-REVLOCK_CLOUD=127.0.0.1:8787 REVLOCK_HOME=/tmp/rl bin/revlock cloud   # in a test repository
+bin/revlock ui
 ```
 
-Run `python3 cloud/site/build.py HOST` before `wrangler dev`, it creates `cloud/public`.
+</details>
 
-## Release
+## What it does
 
-```sh
-scripts/release.sh v0.1.1   # builds for every system and publishes on GitHub Releases, needs `gh auth login`
-scripts/site.sh             # publishes the site, files only
-```
+### Many agents, no collisions
 
-The macOS program is signed on a Mac with the certificate in `~/.config/revlock`. `BUILD_ONLY=folder scripts/release.sh v0.1.1` builds without publishing.
+Each agent works in its own copy of the project. When two of them change the same lines, you see it before it becomes a problem. When one runs out of its limit, another can go on where it stopped.
 
-## Your own server
+![The team screen: who works on what, and which two agents changed the same lines](assets/readme/team.webp)
 
-Revlock runs on one computer and needs no server. One of your own adds crash reports, the app on a phone and chats in the browser. It runs in your account at Cloudflare:
+### Finds the holes before somebody else does
 
-```sh
-python3 cloud/site/build.py YOUR_HOST
-cd cloud
-wrangler d1 create revlock          # put the database_id it prints into wrangler.jsonc
-wrangler r2 bucket create revlock
-wrangler d1 execute revlock --remote --file schema.sql
-wrangler deploy
-REVLOCK_CLOUD=YOUR_HOST revlock ui
-```
+Revlock follows what a stranger can send to your app to the place where it does harm, and says how to close it. It also looks for passwords and keys in the whole history, packages with known holes, and risky settings.
 
-`REVLOCK_CLOUD` has to be set whenever Revlock starts. To build it in, add `-X main.cloudHost=YOUR_HOST` to the `-ldflags` of `go build`. Limits are in `cloud/src/index.ts`: 250 MB per project, 9 GB in total, 5,000 projects.
+![The safety screen: three ways into a small shop, with the file, the line and the repair for each](assets/readme/security.webp)
+
+### Knows your project
+
+What is the core, what builds on it, who is changing it. An AI tool can ask for the part it needs instead of reading everything: **92% less to read** in our test with 518 tasks on 14 public projects. Your numbers depend on your project.
+
+![The brain screen: a map of the features of a shop and how they depend on each other](assets/readme/brain.webp)
+
+### Ships with a way back
+
+Only a commit that passed its tests and is signed can go live. If a version turns out bad, one step brings back the one that worked, without building it again.
+
+![The releases screen: a signed check, and buttons that go back to an earlier version](assets/readme/releases.webp)
+
+<details>
+<summary><b>More of what is inside</b></summary>
+
+| | |
+|---|---|
+| **Plan** | Goals, issues, board, cycles, notes and documents. The app opens on the one thing to do next |
+| **Build** | A separate copy and a sandbox for each agent, up to 50 at once, night repairs, routines |
+| **Check** | Tests in containers, a second AI, a film of the page, pictures before and after |
+| **Protect** | Code, keys, packages, images, settings and cloud. A guard that reads a package before you install it |
+| **Ship** | Signed releases, health checks, rollback. Counting crashes needs [a server of your own](docs/self-hosting.md) |
+| **Together** | An encrypted copy for your team in your own storage, roles, import from GitHub |
+| **For agents** | A built-in MCP server with 43 tools |
+
+</details>
+
+## Your code stays with you
+
+| What | Where it goes |
+|---|---|
+| Code, tasks, results | Nowhere. They stay on your computer |
+| What your AI tool reads | To the maker of that tool, under your own account |
+| Names and versions of packages | To public registries, when packages are checked. Never your code |
+| A copy for your team, if you want one | Encrypted first, then to your own storage |
+
+We run no server for your data, and Revlock collects no usage data. If you want the app on your phone or chats in the browser, you can run [a server of your own](docs/self-hosting.md).
+
+## What it does not do
+
+- **It is new.** Keep a second copy of anything you cannot lose.
+- **It does not find every hole**, and nobody outside has audited it yet.
+- **Only agents started from Revlock are in the sandbox.** One you start yourself in a terminal has your rights there.
+- **Codex was tested with a stand-in**, not yet with a real account.
+- **Your computer has to be on.** While it sleeps, the work waits.
+
+## Take part
+
+Found a bug or have an idea? [Open an issue](https://github.com/iwanskyy/revlock/issues). Want to change something? [CONTRIBUTING.md](CONTRIBUTING.md) shows where things are and how to run the tests. Security holes go [here, in private](SECURITY.md).
+
+If Revlock is useful to you, a star helps others find it.
 
 ## License
 
@@ -66,4 +155,4 @@ REVLOCK_CLOUD=YOUR_HOST revlock ui
 
 Work of other people that is part of Revlock keeps its own license, see [`internal/notices/notices.txt`](internal/notices/notices.txt). The name Revlock and its logo are not covered by the license, see [TRADEMARK.md](TRADEMARK.md).
 
-Changes: [CONTRIBUTING.md](CONTRIBUTING.md). Security holes: [SECURITY.md](SECURITY.md).
+<sub>The pictures show the real interface with sample projects.</sub>
